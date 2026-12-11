@@ -20,11 +20,12 @@ iOS DIDManager API
 
 - 주제: DIDManager
 - 작성: 박주현
-- 일자: 2025-09-09
-- 버전: v1.0.1
+- 일자: 2026-08-06
+- 버전: v1.0.2
 
 | 버전             | 일자        | 변경 내용                 |
 | --------------- | ---------- | -----------------------|
+| v1.0.2          | 2026-08-06 | resetChanges 선언 정정, increaseVersion 추가 |
 | v1.0.1          | 2025-09-09 | 문서 버전 증가 기능 추가     |
 | v1.0.0          | 2024-08-28 | 초기 작성                |
 
@@ -46,6 +47,7 @@ iOS DIDManager API
   - [11. addService](#11-addservice)
   - [12. removeService](#12-removeservice)
   - [13. resetChanges](#13-resetchanges)
+  - [14. increaseVersion](#14-increaseversion)
 - [OptionSet](#optionset)
   - [1. DIDMethodType](#1-didmethodtype)
 - [Models](#models)
@@ -203,13 +205,14 @@ try didManager.createDocument(did: did, keyInfos: keyInfos, controller: nil, ser
 ```
 "임시 DIDDocument 객체"를 리턴한다.
 "임시 DIDDocument 객체"가 nil이면, 저장된 DID 문서를 리턴한다.
+versionId 는 그대로 리턴한다. 버전 증가는 increaseVersion 참고.
 ```
 
 ### Declaration
 
 ```swift
 // Declaration in Swift
-public func getDocument() throws -> DIDDocument
+func getDocument() throws -> DIDDocument
 ```
 
 ### Parameters
@@ -531,14 +534,14 @@ try didManager.removeService(serviceId: serviceId)
 ### Description
 ```
 변경사항을 초기화하기 위해 “임시 DIDDocument 객체”를 nil로 초기화 한다.
-저장된 DID 문서 파일이 없는 경우에는 에러가 발생한다. 즉, 저장된 DID 문서 파일이 있는 경우에만 사용 가능하다.
+에러가 발생하지 않는다. 변경사항이 없는 상태에서 호출해도 아무 것도 바뀌지 않는다.
 ```
 
 ### Declaration
 
 ```swift
 // Declaration in Swift
-public mutating func resetChanges() throws
+public mutating func resetChanges()
 ```
 
 ### Parameters
@@ -562,6 +565,50 @@ if !didManager.isSaved {
 try didManager.resetChanges()
 ```
 
+<br>
+
+## 14. increaseVersion
+
+### Description
+```
+"임시 DIDDocument 객체"의 버전을 저장된 문서의 다음 버전으로 설정한다.
+값은 항상 저장된 문서에서 계산하므로, saveDocument() 전에 여러 번 호출해도 버전은 같다.
+문서가 한 번도 저장되지 않았으면 아무 것도 하지 않고 초기 버전을 유지한다.
+getDocument()는 버전을 바꾸지 않으므로, 수정한 문서를 저장하기 전에 호출한다.
+```
+
+### Declaration
+
+```swift
+// Declaration in Swift
+mutating func increaseVersion() throws
+```
+
+### Parameters
+
+N/A
+
+### Returns
+
+Void
+
+### Usage
+```swift
+let fileName = "DIDDocWallet"
+var didManager = try DIDManager(fileName: fileName)
+
+try didManager.addVerificationMethod(keyInfo: didKeyInfo)
+try didManager.increaseVersion()  // 저장된 versionId + 1
+
+let didDocument = try didManager.getDocument()  // 새 versionId 를 가진 문서
+
+let didDocumentWithProof = ...  // KeyManager로 서명하여 proof가 완성된 DID 문서 객체
+
+didManager.replaceDocument(didDocument: didDocumentWithProof, needUpdate: false)
+
+try didManager.saveDocument()
+```
+
 # OptionSet
 ## 1. DIDMethodType
 
@@ -573,7 +620,7 @@ try didManager.resetChanges()
 
 ```swift
 // Declaration in Swift
-public struct DIDMethodType : OptionSet
+public struct DIDMethodType : OptionSet, Sendable
 {
     public let rawValue: Int
     
@@ -622,16 +669,16 @@ public struct DIDKeyInfo {
 ### Description
 
 `DID 문서 객체. Data Model SDK에서 제공.` <br>
-cf. [DIDDocument 원본 링크](#목차) <!-- 수정필요 -->
+cf. [DIDDocument 원본 링크](../public/DataModel_ko.md#1-diddocument)
 
 ## 3. DIDDocument.Service
 
 `DID 문서의 service 객체. Data Model SDK에서 제공.` <br>
-cf. [DIDDocument.Service 원본 링크](#목차) <!-- 수정필요 -->
+cf. [DIDDocument.Service 원본 링크](../public/DataModel_ko.md#12-service)
 
 ## 4. KeyInfo
 
 ### Description
 
 `KeyManager에서 조회한 키 정보 객체.` <br>
-cf. [KeyInfo 원본 링크](#목차) <!-- 수정필요 -->
+cf. [KeyInfo 원본 링크](KeyManager_ko.md#3-keyinfo)

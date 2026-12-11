@@ -1,5 +1,5 @@
 /*
- * Copyright 2024-2025 OmniOne.
+ * Copyright 2024-2026 OmniOne.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +15,7 @@
  */
 
 import Foundation
+import LocalAuthentication
 
 class WalletCore: WalletCoreImpl {
     
@@ -26,6 +27,8 @@ class WalletCore: WalletCoreImpl {
     private var vcManager: VCManager
     private var zkpManager : ZKPManager
     
+    private var oid4vcManager: OID4VCManager
+    
     public init() {
         self.deviceKeyManager = try! KeyManager(fileName: "device")
         self.deviceDidManager = try! DIDManager(fileName: "device")
@@ -33,8 +36,9 @@ class WalletCore: WalletCoreImpl {
         self.holderDidManager = try! DIDManager(fileName: "holder")
         self.vcManager = try! VCManager(fileName: "vc")
         self.zkpManager = try! ZKPManager(fileName: "zkp")
+        self.oid4vcManager = try! OID4VCManager(fileName: "oid4vc")
         
-        WalletLogger.shared.debug("succeed create Wallet")
+        WalletLogger.debug("succeed create Wallet")
     }
     
     //MARK: Wallet
@@ -69,12 +73,17 @@ class WalletCore: WalletCoreImpl {
         if zkpManager.isAnyCredentialsSaved {
             try zkpManager.removeAllCredentials()
         }
+        
+        if oid4vcManager.isAnyCredentialsSaved {
+            try oid4vcManager.deleteAllCredentials()
+        }
+        WalletLogger.debug("wallet data deleted (deleteAll: \(deleteAll))")
     }
     
     public func isExistWallet() -> Bool
     {
-        WalletLogger.shared.debug("Is registered device key : \(deviceKeyManager.isAnyKeysSaved)")
-        WalletLogger.shared.debug("Is registered device DID : \(deviceDidManager.isSaved)")
+        WalletLogger.debug("Is registered device key : \(deviceKeyManager.isAnyKeysSaved)")
+        WalletLogger.debug("Is registered device DID : \(deviceDidManager.isSaved)")
         
         return deviceKeyManager.isAnyKeysSaved && deviceDidManager.isSaved
     }
@@ -101,16 +110,18 @@ class WalletCore: WalletCoreImpl {
             let bioKeyRequest = SecureKeyGenRequest(id: keyId, accessMethod: .any, prompt: promptMsg ?? "please regist your biometrics")
             try holderKeyManager.generateKey(keyGenRequest: bioKeyRequest)
         }
-        // 무인증 (keyagree)
+        // No authentication (keyagree)
         else {
             let keyagreeKeyRequest = WalletKeyGenRequest(algorithmType: .secp256r1, id: keyId, methodType: .none)
             try holderKeyManager.generateKey(keyGenRequest: keyagreeKeyRequest)
         }
+        WalletLogger.debug("holder key generated: \(keyId)")
     }
     
     public func deleteKey(keyId: String) throws
     {
         try holderKeyManager.deleteKeys(ids: [keyId])
+        WalletLogger.debug("holder key deleted: \(keyId)")
     }
     
     
@@ -151,6 +162,7 @@ class WalletCore: WalletCoreImpl {
         }
         
         try holderKeyManager.changePin(id: id, oldPin: oldPIN.data(using: .utf8)!, newPin: newPIN.data(using: .utf8)!)
+        WalletLogger.debug("PIN changed: \(id)")
     }
     
     public func authenticatePin(id: String, pin: String) throws
@@ -158,18 +170,49 @@ class WalletCore: WalletCoreImpl {
         try holderKeyManager.authenticatePin(id: id, pin: pin.data(using: .utf8)!)
     }
     
-    public func sign(keyId: String, pin: Data? = nil, data: Data, type: DidDocumentType) throws -> Data {
+    public func sign(keyId: String,
+                     pin: Data? = nil,
+                     data: Data,
+                     type: DidDocumentType,
+                     context: LAContext? = nil) throws -> Data {
         if try WalletLockManager().isRegLock() && WalletLockManager.isLock {
             throw WalletAPIError.lockedWallet.getError()
         }
 
         if type == DidDocumentType.DeviceDidDocument {
-            return try deviceKeyManager.sign(id: keyId, digest: data)
+            return try deviceKeyManager.sign(id: keyId, digest: data, context: context)
         } else {
-            return try holderKeyManager.sign(id: keyId, pin: pin, digest: data)
+            return try holderKeyManager.sign(id: keyId, pin: pin, digest: data, context: context)
         }
     }
     
+    /// Whether the holder key behind `keyId` can perform ECDH.
+    ///
+    /// Behind the same lock gate as signing: the answer is about a key this wallet holds.
+    public func canKeyAgree(keyId: String) throws -> Bool {
+        if try WalletLockManager().isRegLock() && WalletLockManager.isLock {
+            throw WalletAPIError.lockedWallet.getError()
+        }
+        return try holderKeyManager.canKeyAgree(id: keyId)
+    }
+
+    /// The raw ECDH shared secret between the holder key and `publicKey` (uncompressed point).
+    ///
+    /// `pin` is needed for a PIN-protected software key, the same as it is to sign with one.
+    /// `context` lets one user confirmation cover every key use of a single submission.
+    public func keyAgreement(keyId: String,
+                             pin: Data?,
+                             publicKey: Data,
+                             context: LAContext? = nil) throws -> Data {
+        if try WalletLockManager().isRegLock() && WalletLockManager.isLock {
+            throw WalletAPIError.lockedWallet.getError()
+        }
+        return try holderKeyManager.keyAgreement(id: keyId,
+                                                 pin: pin,
+                                                 publicKey: publicKey,
+                                                 context: context)
+    }
+
     public func verify(publicKey:Data, data: Data, signature: Data) throws -> Bool {
         if try WalletLockManager().isRegLock() && WalletLockManager.isLock {
             throw WalletAPIError.lockedWallet.getError()
@@ -184,7 +227,7 @@ class WalletCore: WalletCoreImpl {
         }
 
         let did = try DIDManager.genDID(methodName: "omn")
-        WalletLogger.shared.debug("DID String : \(did)")
+        WalletLogger.debug("DID String : \(did)")
         
         let assertKeyId   = "assert"
         let keyagreeKeyId = "keyagree"
@@ -197,7 +240,7 @@ class WalletCore: WalletCoreImpl {
             if try deviceKeyManager.isKeySaved(id: keyId) == false {
                 let freeKeyRequest = WalletKeyGenRequest(algorithmType: .secp256r1, id: keyId, methodType: .none)
                 try deviceKeyManager.generateKey(keyGenRequest: freeKeyRequest)
-                WalletLogger.shared.debug("device \(keyId) Key generate completed")
+                WalletLogger.debug("device \(keyId) Key generate completed")
             }
         }
         
@@ -220,12 +263,12 @@ class WalletCore: WalletCoreImpl {
             keyInfos.append(DIDKeyInfo(keyInfo: keyInfo, methodType: methodType))
         }
         
-        WalletLogger.shared.debug("keyInfos: \(keyInfos)")
+        WalletLogger.debug("keyInfos: \(keyInfos)")
         
         try deviceDidManager.createDocument(did: did, keyInfos: keyInfos, controller: "did:omn:tas", service: nil)
         
         let deviceDidDoc = try deviceDidManager.getDocument()
-        WalletLogger.shared.debug("deviceDidDoc: \(try deviceDidDoc.toJson())")
+        WalletLogger.debug("deviceDidDoc: \(try deviceDidDoc.toJson())")
         //        try deviceDidManager.saveDocument()
         return deviceDidDoc
     }
@@ -236,7 +279,7 @@ class WalletCore: WalletCoreImpl {
         }
         
         let did = try DIDManager.genDID(methodName: "omn")
-        WalletLogger.shared.debug("DID String : \(did)")
+        WalletLogger.debug("DID String : \(did)")
         
         let pinKeyId      = "pin"
         let bioKeyId      = "bio"
@@ -265,13 +308,13 @@ class WalletCore: WalletCoreImpl {
             keyInfos.append(DIDKeyInfo(keyInfo: keyInfo, methodType: methodType))
         }
         
-        WalletLogger.shared.debug("keyInfos: \(keyInfos)")
+        WalletLogger.debug("keyInfos: \(keyInfos)")
         
         try holderDidManager.createDocument(did: did, keyInfos: keyInfos, controller: "did:omn:tas", service: nil)
         
         let holderDidDoc = try holderDidManager.getDocument()
         
-        WalletLogger.shared.debug("holderDidDoc: \(try holderDidDoc.toJson())")
+        WalletLogger.debug("holderDidDoc: \(try holderDidDoc.toJson())")
         
         return holderDidDoc
     }
@@ -293,7 +336,7 @@ class WalletCore: WalletCoreImpl {
             
             let keyInfos : DIDKeyInfo = .init(keyInfo: keyInfo[0],
                                               methodType: [.assertionMethod, .authentication])
-            WalletLogger.shared.debug("keyInfos: \(keyInfos)")
+            WalletLogger.debug("keyInfos: \(keyInfos)")
             
             try holderDidManager.addVerificationMethod(keyInfo: keyInfos)
         }
@@ -301,10 +344,12 @@ class WalletCore: WalletCoreImpl {
         {
             try holderDidManager.removeVerificationMethod(keyId: bioKeyId)
         }
-            
+
+        try holderDidManager.increaseVersion()
+
         let holderDidDoc = try holderDidManager.getDocument()
         
-        WalletLogger.shared.debug("holderDidDoc: \(try holderDidDoc.toJson())")
+        WalletLogger.debug("holderDidDoc: \(try holderDidDoc.toJson())")
         
         return holderDidDoc
     }
@@ -329,8 +374,10 @@ class WalletCore: WalletCoreImpl {
 
         if type == DidDocumentType.DeviceDidDocument {
             try deviceDidManager.saveDocument()
+            WalletLogger.debug("saved device DID Document versionId: \((try? deviceDidManager.getDocument().versionId) ?? "unknown")")
         } else {
             try holderDidManager.saveDocument()
+            WalletLogger.debug("saved holder DID Document versionId: \((try? holderDidManager.getDocument().versionId) ?? "unknown")")
         }
     }
     
@@ -340,6 +387,7 @@ class WalletCore: WalletCoreImpl {
             throw WalletAPIError.lockedWallet.getError()
         }
         try vcManager.addCredential(credential: credential)
+        WalletLogger.debug("saved VC id: \(credential.id)")
         return true
     }
     
@@ -348,6 +396,7 @@ class WalletCore: WalletCoreImpl {
             throw WalletAPIError.lockedWallet.getError()
         }
         try vcManager.deleteCredentials(by: ids)
+        WalletLogger.debug("deleted VCs: \(ids.count)")
         return true
     }
     
@@ -414,6 +463,7 @@ class WalletCore: WalletCoreImpl {
         try zkpManager.verifyAndStoreCredential(credentialMeta: credentialMeta,
                                                 publicKey: credentialDefinition.value.primary,
                                                 credential: credential)
+        WalletLogger.debug("ZKP credential verified and saved")
         return true
     }
     
@@ -426,6 +476,7 @@ class WalletCore: WalletCoreImpl {
         }
         
         try zkpManager.removeCredentials(by: ids)
+        WalletLogger.debug("deleted ZKP credentials: \(ids.count)")
         return true
     }
     
@@ -472,4 +523,83 @@ class WalletCore: WalletCoreImpl {
                                           selectedReferents: selectedReferents,
                                           proofParam: proofParam)
     }
+}
+
+extension WalletCore
+{
+    //MARK: Credential For OID4VCI
+    public func addOID4VCICredential(credential: OID4VCICredential) throws -> Bool
+    {
+        if try WalletLockManager().isRegLock() && WalletLockManager.isLock {
+            throw WalletAPIError.lockedWallet.getError()
+        }
+        try oid4vcManager.addCredential(credential: credential)
+        WalletLogger.debug("saved OID4VC credential id: \(credential.id), format: \(credential.format)")
+        return true
+    }
+
+    public func getAllOID4VCICredentials() throws -> [any CredentialItem]
+    {
+        if try WalletLockManager().isRegLock() && WalletLockManager.isLock {
+            throw WalletAPIError.lockedWallet.getError()
+        }
+        return try oid4vcManager.getAllCredentials().map { try makeCredentialItem(from: $0) }
+    }
+
+    public func getOID4VCICredentials(ids: [String]) throws -> [any CredentialItem]
+    {
+        if try WalletLockManager().isRegLock() && WalletLockManager.isLock {
+            throw WalletAPIError.lockedWallet.getError()
+        }
+        return try oid4vcManager.getCredentials(by: ids).map { try makeCredentialItem(from: $0) }
+    }
+
+    public func deleteOID4VCICredential(ids: [String]) throws -> Bool
+    {
+        if try WalletLockManager().isRegLock() && WalletLockManager.isLock {
+            throw WalletAPIError.lockedWallet.getError()
+        }
+        try oid4vcManager.deleteCredentials(by: ids)
+        WalletLogger.debug("deleted OID4VC credentials: \(ids.count)")
+        return true
+    }
+
+    public func isAnyOID4VCICredentialsSaved() -> Bool
+    {
+        return oid4vcManager.isAnyCredentialsSaved
+    }
+
+    /// Maps a stored `OID4VCICredential` (raw issuer output) to the public `CredentialItem` model,
+    /// dispatching on the stored `format` to pick the concrete item type.
+    ///
+    /// The return type is the protocol rather than a concrete item because a wallet holds both
+    /// formats at once: one list can carry an SD-JWT and an mdoc, and the caller narrows to the
+    /// one it can act on.
+    private func makeCredentialItem(from credential: OID4VCICredential) throws -> any CredentialItem
+    {
+        switch credential.format
+        {
+        case CredentialFormat.sdJwtVc.token:
+            return SdJwtCredentialItem(
+                id: credential.id,
+                format: .sdJwtVc,
+                configurationId: credential.credentialConfigurationId,
+                kid: credential.kid,
+                credentialIdentifier: credential.credentialIdentifier,
+                sdjwt: SDJWT.parse(raw: credential.credential)
+            )
+        case CredentialFormat.msoMdoc.token:
+            return MdocCredentialItem(
+                id: credential.id,
+                format: .msoMdoc,
+                configurationId: credential.credentialConfigurationId,
+                kid: credential.kid,
+                credentialIdentifier: credential.credentialIdentifier,
+                mdoc: try Mdoc.parse(raw: credential.credential)
+            )
+        default:
+            throw OID4VCManagerError.unsupportedFormat(format: credential.format).getError()
+        }
+    }
+
 }

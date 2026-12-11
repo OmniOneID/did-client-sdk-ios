@@ -20,12 +20,13 @@ iOS Wallet API
 
 - Subject: WalletAPI
 - Writer: JooHyun Park
-- Date: 2025-10-13
-- Version: v2.0.1
+- Date: 2026-09-22
+- Version: v3.0.0
 
 | Version | Date       | History                                               |
 | -------- | ---------- | ----------------------------------------------------- |
-| v2.0.1   | 2025-09-11 | Add DID-related function and authenticatePin          |
+| v3.0.0   | 2026-09-22 | Add OID4VC section, requestRevokeOID4VC, createLocalWalletToken and the ISO/IEC 18013-5 proximity APIs; name the holder key by kid in the OID4VCI key proof; correct declarations to match the SDK |
+| v2.0.1   | 2025-10-13 | Add DID-related function and authenticatePin          |
 | v2.0.0   | 2025-05-27 | Add ZKP-related function                              |
 | v1.0.0   | 2024-10-18 | Initial                                              |
 
@@ -41,11 +42,12 @@ iOS Wallet API
         - [2.3. deleteWallet](#23-deletewallet)
         - [2.4. createWalletTokenSeed](#24-createwallettokenseed)
         - [2.5. createNonceForWalletToken](#25-createnonceforwallettoken)
-        - [2.6. bindUser](#26-binduser)
-        - [2.7. unbindUser](#27-unbinduser)
-        - [2.8. requestRegisterUser](#28-requestregisteruser)
-        - [2.9. getSignedWalletInfo](#29-getsignedwalletinfo)
-    - [3. DIDKey)](#3-didkey)
+        - [2.6. createLocalWalletToken](#26-createlocalwallettoken)
+        - [2.7. bindUser](#27-binduser)
+        - [2.8. unbindUser](#28-unbinduser)
+        - [2.9. requestRegisterUser](#29-requestregisteruser)
+        - [2.10. getSignedWalletInfo](#210-getsignedwalletinfo)
+    - [3. DIDKey](#3-didkey)
         - [3.1. createHolderDIDDocument](#31-createholderdiddocument)
         - [3.2. createSignedDIDDoc](#32-createsigneddiddoc)
         - [3.3. getDidDocument](#33-getdiddocument)
@@ -60,14 +62,15 @@ iOS Wallet API
         - [3.12. deleteKeyPair](#312-deletekeypair)
         - [3.13. requestUpdateUser](#313-requestupdateuser)
         - [3.14. requestRestoreUser](#314-requestrestoreuser)
-    - [4. Credential)](#4-credential)
+    - [4. Credential](#4-credential)
         - [4.1. requestIssueVc](#41-requestissuevc)
         - [4.2. requestRevokeVc](#42-requestrevokevc)
         - [4.3. getAllCredentials](#43-getallcredentials)
         - [4.4. getCredentials](#44-getcredentials)
         - [4.5. deleteCredentials](#45-deletecredentials)
         - [4.6. createEncVp](#46-createencvp)
-        - [4.7. isAnyCredentialsSaved](#47-isanycredentialssaved)
+        - [4.7. createVp](#47-createvp)
+        - [4.8. isAnyCredentialsSaved](#48-isanycredentialssaved)
     - [5. ZKP](#5-zkp)
         - [5.1. createEncZKProof](#51-createenczkproof)
         - [5.2. searchZKPCredentials](#52-searchzkpcredentials)
@@ -75,16 +78,28 @@ iOS Wallet API
         - [5.4. isAnyZKPCredentialsSaved](#54-isanyzkpcredentialssaved)
         - [5.5. isZKPCredentialSaved](#55-iszkpcredentialsaved)
         - [5.6. getZKPCredentials](#56-getzkpcredentials)
-    - [6. SecurityAuth)](#6-securityauth)
+    - [6. SecurityAuth](#6-securityauth)
         - [6.1. registerLock](#61-registerlock)
         - [6.2. authenticateLock](#62-authenticatelock)
         - [6.3. isLock](#63-islock)
         - [6.4. changePin](#64-changepin)
         - [6.5. changeLock](#65-changelock)
         - [6.6. authenticatePin](#66-authenticatepin)
+    - [7. OID4VC](#7-oid4vc)
+        - [7.1. requestIssueOID4VC](#71-requestissueoid4vc)
+        - [7.2. getAllOID4VCs](#72-getalloid4vcs)
+        - [7.3. getOID4VCs](#73-getoid4vcs)
+        - [7.4. deleteOID4VCs](#74-deleteoid4vcs)
+        - [7.5. isAnyOID4VCSaved](#75-isanyoid4vcsaved)
+        - [7.6. matchCredentials](#76-matchcredentials)
+        - [7.7. createVpToken](#77-createvptoken)
+        - [7.8. requestRevokeOID4VC](#78-requestrevokeoid4vc)
+    - [8. Proximity](#8-proximity)
+        - [8.1. matchMdocRequest](#81-matchmdocrequest)
+        - [8.2. createDeviceResponse](#82-createdeviceresponse)
 
 - [Enumerators](#enumerators)
-    - [1. WalletTokenPurposeEnum](#1-wallet_token_purpose)
+    - [1. WalletTokenPurposeEnum](#1-wallettokenpurposeenum)
 
 - [Value Object](#value-object)
     - [1. WalletTokenSeed](#1-wallettokenseed)
@@ -93,6 +108,11 @@ iOS Wallet API
     - [4. SignedDIDDoc](#4-signeddiddoc)
     - [5. SignedWalletInfo](#5-signedwalletinfo)
     - [6. DIDAuth](#6-didauth)
+    - [7. AuthorizationRequest](#7-authorizationrequest)
+    - [8. MatchedCredential](#8-matchedcredential)
+    - [9. MdocRequestedDocument](#9-mdocrequesteddocument)
+    - [10. MdocDeviceResponse](#10-mdocdeviceresponse)
+        - [10.1. MdocDeviceAuthMethod](#101-mdocdeviceauthmethod)
 
 
 # API List
@@ -195,27 +215,28 @@ let success = try await WalletAPI.shared.createWallet(tasURL:TAS_URL, walletURL:
 ## 2.3. deleteWallet
 
 ### Description
-`Delete DeviceKey Wallet..`
+`Delete DeviceKey Wallet.`
 
 ### Declaration
 
 ```swift
-func deleteWallet() throws -> Bool
+func deleteWallet(deleteAll: Bool) throws
 ```
 
 ### Parameters
 
+| Name      | Type | Description                                                          | **M/O** | **Note** |
+|-----------|------|----------------------------------------------------------------------|---------|----------|
+| deleteAll | Bool | `true` additionally removes the device DID document and device keys, and clears the stored user, token and CA package | M | The holder DID document, holder keys and all credentials are deleted either way |
 
 ### Returns
 
-| Type | Description                                    | **M/O** | **Note** |
-|------|------------------------------------------------|---------|----------|
-| Bool | Returns whether the wallet deletion was successful. | M       |          |
+Void
 
 ### Usage
 
 ```swift
-let success = try WalletAPI.deleteWallet()
+try WalletAPI.shared.deleteWallet(deleteAll: true)
 ```
 
 <br>
@@ -235,7 +256,7 @@ func createWalletTokenSeed(purpose: WalletTokenPurposeEnum, pkgName: String, use
 
 | Name    | Type                 | Description  | **M/O** | **Note**                                           |
 |---------|----------------------|--------------|---------|----------------------------------------------------|
-| purpose | WalletTokenPurposeEnum | use token   | M       | [WalletTokenPurposeEnum](#1-wallet_token_purpose)  |
+| purpose | WalletTokenPurposeEnum | use token   | M       | [WalletTokenPurposeEnum](#1-wallettokenpurposeenum)  |
 | pkgName | String               | CA Package Name | M    |                                                    |
 | userId  | String               | user ID      | M       |                                                    |
 
@@ -248,7 +269,7 @@ func createWalletTokenSeed(purpose: WalletTokenPurposeEnum, pkgName: String, use
 ### Usage
 
 ```swift
-let tokenSeed = try WalletAPI.shared.createWalletTokenSeed(purpose: purpose, "org.opendid.did.ca", "user_id");
+let tokenSeed = try WalletAPI.shared.createWalletTokenSeed(purpose: purpose, pkgName: "org.opendid.did.ca", userId: "user_id");
 ```
 
 <br>
@@ -261,7 +282,7 @@ let tokenSeed = try WalletAPI.shared.createWalletTokenSeed(purpose: purpose, "or
 ### Declaration
 
 ```swift
-func createNonceForWalletToken(walletTokenData: WalletTokenData) throws -> String
+func createNonceForWalletToken(walletTokenData: WalletTokenData, APIGatewayURL: String) async throws -> String
 ```
 
 ### Parameters
@@ -269,6 +290,7 @@ func createNonceForWalletToken(walletTokenData: WalletTokenData) throws -> Strin
 | Name           | Type           | Description         | **M/O** | **Note**                          |
 |----------------|----------------|---------------------|---------|-----------------------------------|
 | walletTokenData | WalletTokenData | Wallet Token Data   | M       | [WalletTokenData](#2-wallettokendata) |
+| APIGatewayURL  | String         | API Gateway URL the nonce is requested from | M | |
 
 ### Returns
 
@@ -280,12 +302,59 @@ func createNonceForWalletToken(walletTokenData: WalletTokenData) throws -> Strin
 
 ```swift
 let walletTokenData = try WalletTokenData.init(from: responseData)
-let nonce = try WalletAPI.shared.createNonceForWalletToken(walletTokenData: walletTokenData);
+let nonce = try await WalletAPI.shared.createNonceForWalletToken(walletTokenData: walletTokenData,
+                                                                APIGatewayURL: "https://api.example.com");
 ```
 
 <br>
 
-## 2.6. bindUser
+## 2.6. createLocalWalletToken
+
+### Description
+`Issue a wallet token locally, without contacting the CAS.`
+
+Available once the wallet has been personalized online (`bindUser`), and only for the read and
+presentation purposes: `LIST_VC`, `DETAIL_VC`, `PRESENT_VP`, `LIST_VC_AND_PRESENT_VP`. The call
+is synchronous and performs no network I/O. Unlike `createNonceForWalletToken` it returns the
+hWalletToken itself, not a nonce. The stored token is replaced, so a token obtained earlier by
+either path stops verifying.
+
+### Declaration
+
+```swift
+func createLocalWalletToken(purpose: WalletTokenPurposeEnum, pkgName: String) throws -> String
+```
+
+### Parameters
+
+| Name    | Type                   | Description                                   | **M/O** | **Note** |
+|---------|------------------------|-----------------------------------------------|---------|----------|
+| purpose | WalletTokenPurposeEnum | Purpose of the token. One of the four above.  | M       | [WalletTokenPurposeEnum](#1-wallettokenpurposeenum) |
+| pkgName | String                 | Package name of the calling app               | M       |          |
+
+### Returns
+
+| Type   | Description                                                       | **M/O** | **Note** |
+|--------|-------------------------------------------------------------------|---------|----------|
+| String | hWalletToken to pass to the APIs that accept the given purpose    | M       |          |
+
+### Throws
+
+- `MSDKWLT05002` (`verifyParameterFail`): `pkgName` is empty, or `purpose` is not one of the four
+- `MSDKWLT05046` (`notPersonalized`): the wallet has never been personalized
+- `MSDKWLT05030` (`insertQueryFail`): the token could not be stored
+
+### Usage
+
+```swift
+let hWalletToken = try WalletAPI.shared.createLocalWalletToken(purpose: .LIST_VC,
+                                                               pkgName: "org.omnione.did.wallet")
+let credentials = try WalletAPI.shared.getAllCredentials(hWalletToken: hWalletToken)
+```
+
+<br>
+
+## 2.7. bindUser
 
 ### Description
 `Perform user personalization in Wallet.`
@@ -316,7 +385,7 @@ let success = try WalletAPI.shared.bindUser(hWalletToken: hWalletToken);
 
 <br>
 
-## 2.7. unbindUser
+## 2.8. unbindUser
 
 ### Description
 `Perform user depersonalization.`
@@ -324,10 +393,10 @@ let success = try WalletAPI.shared.bindUser(hWalletToken: hWalletToken);
 ### Declaration
 
 ```swift
-public unbindUser(hWalletToken: String) throws -> Bool
+func unbindUser(hWalletToken: String) throws -> Bool
 ```
 
-### Parametersx
+### Parameters
 
 | Name         | Type   | Description  | **M/O** | **Note** |
 |--------------|--------|--------------|---------|----------|
@@ -348,7 +417,7 @@ let success = try WalletAPI.shared.unbindUser(hWalletToken: hWalletToken);
 <br>
 
 
-## 2.8. requestRegisterUser
+## 2.9. requestRegisterUser
 
 ### Description
 `Request user registration.`
@@ -356,19 +425,18 @@ let success = try WalletAPI.shared.unbindUser(hWalletToken: hWalletToken);
 ### Declaration
 
 ```swift
-func String requestRegisterUser(TasURL: String, id: String, txId: String, hWalletToken: String, serverToken: String, signedDIDDoc: SignedDidDoc) throws -> _RequestRegisterUser
+func requestRegisterUser(tasURL: String, txId: String, hWalletToken: String, serverToken: String, signedDIDDoc: SignedDIDDoc) async throws -> _RequestRegisterUser
 ```
 
 ### Parameters
 
 | Name         | Type         | Description                | **M/O** | **Note**                        |
 | ------------ | ------------ | -------------------------- | ------- | ------------------------------- |
-| TasURL       | String       | TAS URL                    | M       |                                 |
-| id           | String       | message id                 | M       |                                 |
+| tasURL       | String       | TAS URL                    | M       |                                 |
 | txId         | String       | Transaction Code           | M       |                                 |
 | hWalletToken | String       | Wallet Token               | M       |                                 |
 | serverToken  | String       | Server Token               | M       |                                 |
-| signedDIDDoc | SignedDidDoc | Signed DID Document Object | M       | [SignedDIDDoc](#4-signeddiddoc) |
+| signedDIDDoc | SignedDIDDoc | Signed DID Document Object | M       | [SignedDIDDoc](#4-signeddiddoc) |
 
 ### Returns
 
@@ -379,12 +447,12 @@ func String requestRegisterUser(TasURL: String, id: String, txId: String, hWalle
 ### Usage
 
 ```swift
-let _RequestRegisterUser = try await WalletAPI.shared.requestRegisterUser(tasURL: TAS_URL, id: "messageId", txId: "txId", hWalletToken: hWalletToken, serverToken: hServerToken, signedDIDDoc: signedDidDoc);
+let _RequestRegisterUser = try await WalletAPI.shared.requestRegisterUser(tasURL: TAS_URL, txId: "txId", hWalletToken: hWalletToken, serverToken: hServerToken, signedDIDDoc: signedDidDoc);
 ```
 
 <br>
 
-## 2.9. getSignedWalletInfo
+## 2.10. getSignedWalletInfo
 
 ### Description
 `signed wallet information.`
@@ -392,14 +460,12 @@ let _RequestRegisterUser = try await WalletAPI.shared.requestRegisterUser(tasURL
 ### Declaration
 
 ```swift
-func getSignedWalletInfo(String hWalletToken) throws -> SignedWalletInfo
+func getSignedWalletInfo() throws -> SignedWalletInfo
 ```
 
 ### Parameters
 
-| Name         | Type   | Description    | **M/O** | **Note** |
-|--------------|--------|----------------|---------|----------|
-| hWalletToken | String | Wallet Token   | M       |          |
+None.
 
 ### Returns
 
@@ -410,7 +476,7 @@ func getSignedWalletInfo(String hWalletToken) throws -> SignedWalletInfo
 ### Usage
 
 ```swift
-let signedInfo = try WalletAPI.shared.getSignedWalletInfo(hWalletToken: hWalletToken);
+let signedInfo = try WalletAPI.shared.getSignedWalletInfo();
 ```
 
 <br>
@@ -437,7 +503,7 @@ func createHolderDIDDocument(hWalletToken: String) throws -> DIDDocument
 
 | Name         | Type   | Description  | **M/O** | **Note** |
 |--------------|--------|--------------|---------|----------|
-| hWalletToken | String | Wallet Token | O       |          |
+| hWalletToken | String | Wallet Token | M       |          |
 
 ### Returns
 
@@ -461,25 +527,25 @@ let didDoc = try WalletAPI.shared.createHolderDIDDocument(hWalletToken: hWalletT
 ### Declaration
 
 ```swift
-func createSignedDIDDoc(hWalletToken: String, passcode: String) throws -> SignedDIDDoc
+func createSignedDIDDoc(passcode: String? = nil) throws -> SignedDIDDoc
 ```
 
 ### Parameters
 
-| Name         | Type   | Description  | **M/O** | **Note** |
-|--------------|--------|--------------|---------|----------|
-| hWalletToken | String | Wallet Token | M       |          |
+| Name     | Type    | Description                                   | **M/O** | **Note** |
+|----------|---------|-----------------------------------------------|---------|----------|
+| passcode | String? | PIN when the holder key is PIN-protected; `nil` for biometrics | O | |
 
 ### Returns
 
-| Type        | Description                 | **M/O** | **Note**                    |
-|-------------|-----------------------------|---------|-----------------------------|
-| SignedDidDoc | Signed DID Document Object | M       | [SignedDIDDoc](#4-signeddiddoc) |
+| Type         | Description                | **M/O** | **Note**                        |
+|--------------|----------------------------|---------|---------------------------------|
+| SignedDIDDoc | Signed DID Document Object | M       | [SignedDIDDoc](#4-signeddiddoc) |
 
 ### Usage
 
 ```swift
-let signedDidDoc = try WalletAPI.shared.createSignedDIDDoc(hWalletToken: hWalletToken);
+let signedDidDoc = try WalletAPI.shared.createSignedDIDDoc(passcode: passcode);
 ```
 
 <br>
@@ -499,7 +565,7 @@ func getDidDocument(type: DidDocumentType) throws -> DIDDocument
 
 | Name | Type | Description                          | **M/O** | **Note**              |
 |------|------|--------------------------------------|---------|-----------------------|
-| type | Enum | DeviceDidDocument, HolderDidDocumnet | M       | DIDDataModel reference |
+| type | DidDocumentType | DeviceDidDocument, HolderDidDocumnet | M       | [DidDocumentType](DataModel.md#22-diddocumenttype) |
 
 ### Returns
 
@@ -572,7 +638,7 @@ public func isSavedKey(keyId: String) throws -> Bool
 ### Usage
 
 ```swift
-let hasKey = try WalletAPI.shared.isSavedKey(keyId: "pin"))
+let hasKey = try WalletAPI.shared.isSavedKey(keyId: "pin")
 if hasKey {
     print("Key named pin is saved.")
 } else {
@@ -599,10 +665,10 @@ func generateKeyPair(hWalletToken: String, passcode: String? = nil, keyId: Strin
 | Name         | Type          | Description                                | **M/O** | **Note**                              |
 |--------------|---------------|--------------------------------------------|---------|---------------------------------------|
 | hWalletToken | String        | Wallet Token                               | M       |                                       |
-| passCode     | String        | PIN for signing                            | M       | When generating a key for PIN signing |
+| passcode     | String?       | PIN for signing                            | O       | When generating a key for PIN signing |
 | keyId        | String        | PIN for ID                                 | M       |                                       |
 | algType      | AlgorithmType | Key algorithm type for signing             | M       |                                       |
-| promptMsg    | String        | Biometric authentication prompt message    | M       |                                       |
+| promptMsg    | String?       | Biometric authentication prompt message    | O       |                                       |
 
 ### Returns
 
@@ -611,10 +677,10 @@ Bool
 ### Usage
 
 ```swift
-let success = try WalletAPI.shared.generateKeyPair(hWalletToken:hWalletToken, passcode:"123456", keyId:"pin", algType: AlgoritheType.secp256r1);
+let success = try WalletAPI.shared.generateKeyPair(hWalletToken:hWalletToken, passcode:"123456", keyId:"pin", algType: AlgorithmType.secp256r1);
 
 
-let success = try WalletAPI.shared.generateKeyPair(hWalletToken:hWalletToken, keyId:"bio", algType: AlgoritheType.secp256r1, promptMsg: "message");
+let success = try WalletAPI.shared.generateKeyPair(hWalletToken:hWalletToken, keyId:"bio", algType: AlgorithmType.secp256r1, promptMsg: "message");
 ```
 
 <br>
@@ -642,7 +708,7 @@ public func sign(keyId: String,
 | keyId     | String          | The ID of the key to use for signing             | M       |          |
 | pin       | Data            | The PIN for key decryption (optional)            | O       |          |
 | data      | Data            | The digest to sign                               | M       |          |
-| type      | DidDocumentType | The type of DID document associated with the key | M       |          |
+| type      | DidDocumentType | The type of DID document associated with the key | M       | [DidDocumentType](DataModel.md#22-diddocumenttype) |
 
 ### Returns
 
@@ -658,7 +724,7 @@ let signature = try WalletAPI.shared.sign(
     keyId: "key_identifier",
     pin: pinData,
     data: messageData,
-    type: .authentication
+    type: .HolderDidDocumnet
 )
 ```
 
@@ -712,17 +778,15 @@ print("Signature valid:", isValid)
 ### Declaration
 
 ```swift
-func getSignedDIDAuth(hWalletToken: String, authNonce: String, didType: DidDocumentType, passcode: String ?= nil) throws -> DIDAuth
+func getSignedDidAuth(authNonce: String, passcode: String? = nil) throws -> DIDAuth
 ```
 
 ### Parameters
 
-| Name         | Type            | Description        | **M/O** | **Note** |
-| ------------ | --------------- | ------------------ | ------- | -------- |
-| hWalletToken | String          | Wallet Token       | M       |          |
-| authNonce    | String          | profile auth nonce | M       |          |
-| didType      | DIDDocumentType | did type           | M       |          |
-| passcode     | String          | user passcode      | M       |          |
+| Name      | Type    | Description                                   | **M/O** | **Note** |
+| --------- | ------- | --------------------------------------------- | ------- | -------- |
+| authNonce | String  | profile auth nonce                            | M       |          |
+| passcode  | String? | PIN when the holder key is PIN-protected; `nil` for biometrics | O | |
 
 ### Returns
 
@@ -733,7 +797,7 @@ func getSignedDIDAuth(hWalletToken: String, authNonce: String, didType: DidDocum
 ### Usage
 
 ```swift
-let signedDIDAuth = try WalletAPI.shared.getSignedDIDAuth(hWalletToken: hWalletToken, authNonce: authNunce, didType: DidDocumentType.holderDIDDcument, passcode: passcode);
+let signedDIDAuth = try WalletAPI.shared.getSignedDidAuth(authNonce: authNonce, passcode: passcode);
 ```
 
 <br>
@@ -856,14 +920,14 @@ public func requestUpdateUser(tasURL: String,
 | txId         | String        | The transaction ID for the update request   | M       |          |
 | hWalletToken | String        | The token used for wallet authentication    | M       |          |
 | serverToken  | String        | The token used for server authentication    | M       |          |
-| didAuth      | DIDAuth       | Authentication details for the DID          | O       |          |
-| signedDIDDoc | SignedDIDDoc  | A signed DID Document representing the user | O       |          |
+| didAuth      | DIDAuth?      | Authentication details for the DID          | M       | `nil` is rejected |
+| signedDIDDoc | SignedDIDDoc? | A signed DID Document representing the user | M       | `nil` is rejected |
 
 ### Returns
 
 | Type                 | Description                            | **M/O** | **Note** |
 | -------------------- | -------------------------------------- | ------- | -------- |
-| _RequestUpdateDidDoc | An object containing the response data | M       |          |
+| _RequestUpdateDidDoc | An object containing the response data | M       | [_RequestUpdateDidDoc](DataModel.md#172-requestupdatediddoc-_requestupdatediddoc) |
 
 ### Usage
 
@@ -906,7 +970,7 @@ public func requestRestoreUser(tasURL: String,
 | txId         | String   | The transaction ID for the restore request   | M       |          |
 | hWalletToken | String   | The token used for wallet authentication     | M       |          |
 | serverToken  | String   | The token used for server authentication     | M       |          |
-| didAuth      | DIDAuth? | Authentication details for the DID           | O       |          |
+| didAuth      | DIDAuth? | Authentication details for the DID           | M       | `nil` is rejected |
 
 
 ### Returns
@@ -939,32 +1003,32 @@ let response = try await WalletAPI.shared.requestRestoreUser(
 ### Declaration
 
 ```swift
-func requestIssueVc(tasURL: String, hWalletToken: String, didAuth: DIDAuth, issueProfile: _RequestIssueProfile, refId: String, serverToken: String, APIGatewayURL: String) async throws -> (String, _requestIssueVc?)
+func requestIssueVc(url: String, hWalletToken: String, didAuth: DIDAuth, issuerProfile: _RequestIssueProfile, refId: String, serverToken: String?, APIGatewayURL: String) async throws -> (String, _RequestIssueVc?)
 ```
 
 ### Parameters
 
-| Name         | Type                 | Description                        | **M/O** | **Note**               |
-|--------------|----------------------|------------------------------------|---------|------------------------|
-| tasURL       | String               | TAS URL                            | M       |                        |
-| hWalletToken | String               | Wallet Token                       | M       |                        |
-| didAuth      | DIDAuth              | DIDAuth                            | M       | [DIDAuth](#6-didauth)  |
-| issueProfile | _RequestIssueProfile | issuer profile information         | M       |                        |
-| refId        | String               | reference ID                       | M       |                        |
-| serverToken  | String               | Server token for accessing the TAS server | M | reference DIDDataModel |
-| APIGatewayURL| String               | APIGateway URL                     | M       |                        |
+| Name          | Type                 | Description                        | **M/O** | **Note**               |
+|---------------|----------------------|------------------------------------|---------|------------------------|
+| url           | String               | TAS endpoint URL for the issuance request | M |                     |
+| hWalletToken  | String               | Wallet Token                       | M       |                        |
+| didAuth       | DIDAuth              | DIDAuth                            | M       | [DIDAuth](#6-didauth)  |
+| issuerProfile | _RequestIssueProfile | issuer profile information         | M       |                        |
+| refId         | String               | reference ID                       | M       |                        |
+| serverToken   | String?              | Server token for accessing the TAS server | O | reference DIDDataModel |
+| APIGatewayURL | String               | APIGateway URL                     | M       |                        |
 
 ### Returns
 
 | Type            | Description | **M/O** | **Note**                                   |
 | --------------- | ----------- | ------- | ------------------------------------------ |
 | String          | VC ID       | M       | Returns the ID of the VC issued on success |
-| _requestIssueVc | VC          | M       | Returns the VC issued on success           |
+| _RequestIssueVc | VC          | M       | Returns the VC issued on success           |
 
 ### Usage
 
 ```swift
-(vcId, issueVC) = try await WalletAPI.shared.requestIssueVc(tasURL: TAS_URL, hWalletToken: hWalletToken, didAuth: didAuth, issuerProfile: issuerProfile, refId: refId, serverToken: hServerToken, APIGatewayURL: API_URL);
+(vcId, issueVC) = try await WalletAPI.shared.requestIssueVc(url: TAS_URL, hWalletToken: hWalletToken, didAuth: didAuth, issuerProfile: issuerProfile, refId: refId, serverToken: hServerToken, APIGatewayURL: API_URL);
 ```
 
 <br>
@@ -977,22 +1041,21 @@ func requestIssueVc(tasURL: String, hWalletToken: String, didAuth: DIDAuth, issu
 ### Declaration
 
 ```swift
-func  func requestRevokeVc(hWalletToken:String, tasURL: String, authType: VerifyAuthType, vcId: String, issuerNonce: String, txId: String, serverToken: String, passcode: String? = nil) async throws -> _RequestRevokeVc
+func requestRevokeVc(hWalletToken: String, url: String, authType: VerifyAuthType, vcId: String, issuerNonce: String, txId: String, serverToken: String?, passcode: String? = nil) async throws -> _RequestRevokeVc
 ```
 
 ### Parameters
 
-| Name         | Type                 | Description              | **M/O** | **Note**               |
-| ------------ | -------------------- | ------------------------ | ------- | ---------------------- |
-| hWalletToken | String               | Wallet Token             | M       |                        |
-| tasURL       | String               | TAS URL                  | M       |                        |
-| authType     | String               | authType                 | M       |                        |
-| didAuth      | DIDAuth              | didAUth                  | M       | DIDDataModel reference |
-| vcId         | _RequestIssueProfile | issue profile infomation | M       | DIDDataModel reference |
-| issuerNonce  | String               | reference ID             | M       |                        |
-| txId         | String               |                          | M       |                        |
-| serverToken  | String               |                          | M       |                        |
-| passcode     | String               |                          | M       |                        |
+| Name         | Type           | Description                                   | **M/O** | **Note**               |
+| ------------ | -------------- | --------------------------------------------- | ------- | ---------------------- |
+| hWalletToken | String         | Wallet Token                                  | M       |                        |
+| url          | String         | TAS endpoint URL for the revocation request   | M       |                        |
+| authType     | VerifyAuthType | How the holder authenticates the revocation   | M       | DIDDataModel reference |
+| vcId         | String         | ID of the VC to revoke                        | M       |                        |
+| issuerNonce  | String         | Issuer nonce for the revocation transaction   | M       |                        |
+| txId         | String         | Transaction Code                              | M       |                        |
+| serverToken  | String?        | Server token for accessing the TAS server     | O       |                        |
+| passcode     | String?        | PIN when the holder key is PIN-protected; `nil` for biometrics | O | |
 
 ### Returns
 
@@ -1004,7 +1067,7 @@ func  func requestRevokeVc(hWalletToken:String, tasURL: String, authType: Verify
 
 ```swift
 let revokeVc = try await WalletAPI.shared.requestRevokeVc(hWalletToken: self.hWalletToken,
-                                                                tasURL: URLs.TAS_URL + "/tas/api/v1/request-revoke-vc",
+                                                                url: URLs.TAS_URL + "/tas/api/v1/request-revoke-vc",
                                                                 authType: authType,
                                                                 vcId: super.vcId,
                                                                 issuerNonce: super.issuerNonce,
@@ -1036,7 +1099,7 @@ func getAllCredentials(hWalletToken: String) throws -> [VerifiableCredential]?
 
 | Type                   | Description     | **M/O** | **Note** |
 |------------------------|-----------------|---------|----------|
-| [VerifiableCredential] | VC List Object  | M       |          |
+| [VerifiableCredential]? | VC List Object  | O       | Returns `nil` if no credentials exist |
 
 ### Usage
 
@@ -1115,35 +1178,81 @@ let result = try WalletAPI.shared.deleteCredentials(hWalletToken: hWalletToken, 
 ### Declaration
 
 ```swift
-func createEncVp(hWalletToken: String, claimInfos: [ClaimInfo]? = nil, verifierProfile: _RequestProfile, passcode: String? = nil) throws -> (AccE2e, Data)
+func createEncVp(hWalletToken: String, claimInfos: [ClaimInfo], verifierProfile: _RequestProfile, APIGatewayURL: String, passcode: String? = nil) async throws -> (AccE2e, Data)
 ```
 
 ### Parameters
 
-| Name         | Type             | Description                           | **M/O** | **Note**               |
-| ------------ | ---------------- | ------------------------------------- | ------- | ---------------------- |
-| hWalletToken | String           | Wallet Token                          | M       |                        |
-| claimCode    | array[ClaimInfo] | Claim Code to Submit                  | M       |                        |
-| reqE2e       | ReqE2e           | E2E encryption/decryption information | M       | DIDDataModel reference |
-| passcode     | String           | PIN for signing                       | M       |                        |
-| nonce        | String           | nonce                                 | M       |                        |
+| Name            | Type             | Description                                 | **M/O** | **Note**               |
+| --------------- | ---------------- | ------------------------------------------- | ------- | ---------------------- |
+| hWalletToken    | String           | Wallet Token                                | M       |                        |
+| claimInfos      | [ClaimInfo]      | Credentials and claim codes to present      | M       | DIDDataModel reference |
+| verifierProfile | _RequestProfile  | Verifier profile, including the E2E encryption information | M | DIDDataModel reference |
+| APIGatewayURL   | String           | APIGateway URL                              | M       |                        |
+| passcode        | String?          | PIN when the holder key is PIN-protected; `nil` for biometrics | O | |
 
 ### Returns
 
 | Type    | Description              | **M/O** | **Note**          |
 |---------|--------------------------|---------|-------------------|
 | AccE2e  | Cryptographic Object     | M       |acce2e             |
-| EncVP   | Encrypted VP Object      | M       |encVp              |
+| Data    | Encrypted VP Object      | M       |encVp              |
 
 ### Usage
 
 ```swift
-(accE2e, encVp) = try WalletAPI.shared.createEncVp(hWalletToken:hWalletToken, claimInfos:claimInfos, verifierProfile: verifierProfile, passcode: passcode)
+(accE2e, encVp) = try await WalletAPI.shared.createEncVp(hWalletToken: hWalletToken,
+                                                         claimInfos: claimInfos,
+                                                         verifierProfile: verifierProfile,
+                                                         APIGatewayURL: API_URL,
+                                                         passcode: passcode)
 ```
 
 <br>
 
-## 4.7. isAnyCredentialsSaved
+## 4.7. createVp
+
+### Description
+`Generate a Verifiable Presentation without encrypting it.`
+
+Same selection input as `createEncVp`, but the VP is returned as an object instead of being sealed
+for a verifier. Use it when the transport is not the OmniOne E2E channel — for example when the
+caller encodes the VP itself.
+
+### Declaration
+
+```swift
+func createVp(hWalletToken: String, claimInfos: [ClaimInfo], passcode: String? = nil, verifierNonce: String, challenge: OIDV4VPChallenge? = nil) throws -> VerifiablePresentation
+```
+
+### Parameters
+
+| Name          | Type              | Description                                 | **M/O** | **Note**               |
+| ------------- | ----------------- | ------------------------------------------- | ------- | ---------------------- |
+| hWalletToken  | String            | Wallet Token                                | M       |                        |
+| claimInfos    | [ClaimInfo]       | Credentials and claim codes to present      | M       | DIDDataModel reference |
+| passcode      | String?           | PIN when the holder key is PIN-protected; `nil` for biometrics | O | |
+| verifierNonce | String            | Nonce bound into the presentation proof     | M       |                        |
+| challenge     | OIDV4VPChallenge? | `domain`/`challenge` pair to bind instead of the plain nonce | O | [OIDV4VPChallenge](DataModel.md#43-oidv4vpchallenge) |
+
+### Returns
+
+| Type                   | Description | **M/O** | **Note** |
+|------------------------|-------------|---------|----------|
+| VerifiablePresentation | VP object   | M       | DIDDataModel reference |
+
+### Usage
+
+```swift
+let vp = try WalletAPI.shared.createVp(hWalletToken: hWalletToken,
+                                       claimInfos: claimInfos,
+                                       passcode: passcode,
+                                       verifierNonce: verifierNonce)
+```
+
+<br>
+
+## 4.8. isAnyCredentialsSaved
 
 ### Description
 `Checks whether any credentials are saved in the wallet.`
@@ -1399,27 +1508,36 @@ let success = try WalletAPI.shared.registerLock(hWalletToken: hWalletToken, pass
 ### Description
 `Perform authentication to unlock the wallet.`
 
+Pass `isChanging: true` when the passcode is being verified as a step of changing it. The passcode is
+checked exactly the same way, but the wallet's locked/unlocked state is left untouched — a locked
+wallet does not become unlocked as a side effect of the holder proving the old PIN.
+
 ### Declaration
 
 ```swift
-func authenticateLock(hWalletToken: String, passcode: String) throws -> Data?
+func authenticateLock(passcode: String, isChanging: Bool = false) throws -> Data?
 ```
 
 ### Parameters
 
-| Name         | Type   | Description  | **M/O** | **Note**                  |
-| ------------ | ------ | ------------ | ------- | ------------------------- |
-| hWalletToken | String | Wallet Token | M       |                           |
-| passcode     | String | Unlock PIN   | M       | PIN set when registerLock |
+| Name       | Type   | Description  | **M/O** | **Note**                  |
+| ---------- | ------ | ------------ | ------- | ------------------------- |
+| passcode   | String | Unlock PIN   | M       | PIN set when registerLock |
+| isChanging | Bool   | `true` verifies the passcode without changing the lock state | O | Defaults to `false` |
 
 ### Returns
 
-Void
+| Type  | Description                                                | **M/O** | **Note** |
+|-------|------------------------------------------------------------|---------|----------|
+| Data? | The authenticated data if the passcode is correct, otherwise `nil` | O | |
 
 ### Usage
 
 ```swift
-try WalletAPI.shared.authenticateLock(hWalletToken: hWalletToken, passcode: "123456");
+_ = try WalletAPI.shared.authenticateLock(passcode: "123456");
+
+// Verifying the old PIN before changing it — the wallet stays locked
+_ = try WalletAPI.shared.authenticateLock(passcode: oldPasscode, isChanging: true);
 ```
 
 <br>
@@ -1427,30 +1545,34 @@ try WalletAPI.shared.authenticateLock(hWalletToken: hWalletToken, passcode: "123
 ## 6.3. isLock
 
 ### Description
-`Check the lock type of the wallet.`
+`Whether the wallet has an Unlock PIN registered.`
+
+This reports whether the lock is **set up** — a persistent value backed by the stored lock key, not
+the wallet's current locked/unlocked state. It stays `true` after a successful `authenticateLock`,
+and it survives app restarts. Use it to decide whether an unlock step applies at all (for example,
+whether to present an unlock screen, or whether "change Unlock PIN" is available); the SDK does not
+expose the per-session unlock state.
 
 ### Declaration
 
 ```swift
-func isLock(hWalletToken: String) throws -> Bool
+func isLock() throws -> Bool
 ```
 
 ### Parameters
 
-| Name         | Type   | Description  | **M/O** | **Note** |
-|--------------|--------|--------------|---------|----------|
-| hWalletToken | String | Wallet Token | M       |          |
+None.
 
 ### Returns
 
-| Type | Description                     | **M/O** | **Note** |
-|------|---------------------------------|---------|----------|
-| Bool | Returns the wallet lock type.   | M       |          |
+| Type | Description                                          | **M/O** | **Note** |
+|------|------------------------------------------------------|---------|----------|
+| Bool | `true` if an Unlock PIN is registered for the wallet. | M       | Not the current locked state |
 
 ### Usage
 
 ```swift
-let isLocked = try WalletAPI.shared.isLock(hWalletToken: hWalletToken);
+let isLockRegistered = try WalletAPI.shared.isLock();
 ```
 
 <br>
@@ -1463,7 +1585,7 @@ let isLocked = try WalletAPI.shared.isLock(hWalletToken: hWalletToken);
 ### Declaration
 
 ```swift
-public func changePIN(id: String, oldPIN: String, newPIN: String) throws
+public func changePin(id: String, oldPIN: String, newPIN: String) throws
 ```
 
 ### Parameters
@@ -1481,7 +1603,7 @@ N/A
 ### Usage
 
 ```swift
-try WalletAPI.shared.changePIN(id: "pin", oldPIN: oldPIN, newPIN: passcode)
+try WalletAPI.shared.changePin(id: "pin", oldPIN: oldPIN, newPIN: passcode)
 ```
 
 <br>
@@ -1548,6 +1670,453 @@ try WalletAPI.shared.authenticatePin(id: pinID, pin: pin)
 
 <br>
 
+## 7. OID4VC
+
+OpenID4VCI (issuance) and OpenID4VP (presentation). Credentials issued through this section are
+stored separately from the W3C credentials of section 4 and are listed with `getAllOID4VCs`, not
+`getAllCredentials`. Two formats are issued and stored: IETF SD-JWT VC (`SdJwtCredentialItem`) and
+ISO/IEC 18013-5 mdoc (`MdocCredentialItem`). Proximity presentation of the mdocs is section 8.
+
+## 7.1. requestIssueOID4VC
+
+### Description
+`Request issuance of a credential over OpenID4VCI and store it in the wallet.`
+
+The key proof (`typ: openid4vci-proof+jwt`) is signed with the PIN key when `passcode` is given and
+the biometric key otherwise. Its header names that key by `kid` — the holder DID with the DID
+Document's current `versionId` and the key's id — and carries no `jwk`; the issuer resolves the key
+from the holder DID Document. The call fails with `MSDKWLT06505` (`holderKeyNotFound`) when that
+key is missing or is not an authentication method of the holder DID Document.
+
+### Declaration
+
+```swift
+func requestIssueOID4VC(hWalletToken: String, metadata: IssuerMetadataResponse, token: TokenResponse, passcode: String?, configurationId: String, credentialIdentifier: String?, APIGatewayURL: String) async throws -> String
+```
+
+### Parameters
+
+| Name                 | Type                   | Description                                        | **M/O** | **Note** |
+|----------------------|------------------------|----------------------------------------------------|---------|----------|
+| hWalletToken         | String                 | Wallet Token                                       | M       | Must allow `ISSUE_VC` |
+| metadata             | IssuerMetadataResponse | Issuer metadata describing the offered credentials | M       |          |
+| token                | TokenResponse          | Access token obtained from the issuer's token endpoint | M   |          |
+| passcode             | String?                | PIN when the holder key is PIN-protected; `nil` for biometrics | O | |
+| configurationId      | String                 | `credential_configuration_id` to issue             | M       | Must be one the issuer metadata offers |
+| credentialIdentifier | String?                | `credential_identifier` when the token response lists them | O | |
+| APIGatewayURL        | String                 | APIGateway URL                                     | M       |          |
+
+### Returns
+
+| Type   | Description                             | **M/O** | **Note** |
+|--------|-----------------------------------------|---------|----------|
+| String | ID of the credential stored in the wallet | M     |          |
+
+### Usage
+
+```swift
+let credentialId = try await WalletAPI.shared.requestIssueOID4VC(hWalletToken: hWalletToken,
+                                                                 metadata: issuerMetadata,
+                                                                 token: tokenResponse,
+                                                                 passcode: passcode,
+                                                                 configurationId: configurationId,
+                                                                 credentialIdentifier: nil,
+                                                                 APIGatewayURL: API_URL)
+```
+
+<br>
+
+## 7.2. getAllOID4VCs
+
+### Description
+`Look up all OID4VC credentials stored in the wallet.`
+
+### Declaration
+
+```swift
+func getAllOID4VCs(hWalletToken: String) throws -> [any CredentialItem]
+```
+
+### Parameters
+
+| Name         | Type   | Description  | **M/O** | **Note** |
+|--------------|--------|--------------|---------|----------|
+| hWalletToken | String | Wallet Token | M       | Must allow `LIST_VC`, `DETAIL_VC` or `LIST_VC_AND_PRESENT_VP` |
+
+### Returns
+
+| Type                 | Description                  | **M/O** | **Note** |
+|----------------------|------------------------------|---------|----------|
+| [any CredentialItem] | All stored OID4VC credentials | M      | Empty when none are saved. Each element is an `SdJwtCredentialItem` or an `MdocCredentialItem`; switch on `format` or cast |
+
+### Usage
+
+```swift
+let credentials = try WalletAPI.shared.getAllOID4VCs(hWalletToken: hWalletToken)
+```
+
+<br>
+
+## 7.3. getOID4VCs
+
+### Description
+`Look up OID4VC credentials by id.`
+
+### Declaration
+
+```swift
+func getOID4VCs(hWalletToken: String, ids: [String]) throws -> [any CredentialItem]
+```
+
+### Parameters
+
+| Name         | Type     | Description               | **M/O** | **Note** |
+|--------------|----------|---------------------------|---------|----------|
+| hWalletToken | String   | Wallet Token              | M       | Must allow `LIST_VC`, `DETAIL_VC` or `LIST_VC_AND_PRESENT_VP` |
+| ids          | [String] | Credential IDs to look up | M       |          |
+
+### Returns
+
+| Type                 | Description             | **M/O** | **Note** |
+|----------------------|-------------------------|---------|----------|
+| [any CredentialItem] | The matching credentials | M      | Each element is an `SdJwtCredentialItem` or an `MdocCredentialItem` |
+
+### Usage
+
+```swift
+let credentials = try WalletAPI.shared.getOID4VCs(hWalletToken: hWalletToken, ids: [credentialId])
+```
+
+<br>
+
+## 7.4. deleteOID4VCs
+
+### Description
+`Delete OID4VC credentials by id.`
+
+### Declaration
+
+```swift
+func deleteOID4VCs(hWalletToken: String, ids: [String]) throws
+```
+
+### Parameters
+
+| Name         | Type     | Description              | **M/O** | **Note** |
+|--------------|----------|--------------------------|---------|----------|
+| hWalletToken | String   | Wallet Token             | M       | Must allow `REMOVE_VC` |
+| ids          | [String] | Credential IDs to delete | M       |          |
+
+### Returns
+
+Void
+
+### Usage
+
+```swift
+try WalletAPI.shared.deleteOID4VCs(hWalletToken: hWalletToken, ids: [credentialId])
+```
+
+<br>
+
+## 7.5. isAnyOID4VCSaved
+
+### Description
+`Checks whether any OID4VC credential is saved in the wallet.`
+
+### Declaration
+
+```swift
+public var isAnyOID4VCSaved: Bool
+```
+
+### Returns
+
+| Type | Description                                                              | **M/O** | **Note** |
+| ---- | ------------------------------------------------------------------------ | ------- | -------- |
+| Bool | `true` if at least one OID4VC credential is saved, otherwise `false`      | M       |          |
+
+### Usage
+
+```swift
+if WalletAPI.shared.isAnyOID4VCSaved {
+    // show the credential list
+}
+```
+
+<br>
+
+## 7.6. matchCredentials
+
+### Description
+`Finds the stored credentials that satisfy the verifier's DCQL query.`
+
+The result is what the consent screen shows: one entry per matched credential, each already naming
+the claims that would leave the wallet. Before calling `createVpToken` the app may drop the entries
+the holder refuses, but it must pass the remaining entries back unchanged.
+
+### Declaration
+
+```swift
+func matchCredentials(hWalletToken: String, authRequest: AuthorizationRequest) throws -> [MatchedCredential]
+```
+
+### Parameters
+
+| Name         | Type                 | Description                                  | **M/O** | **Note** |
+|--------------|----------------------|----------------------------------------------|---------|----------|
+| hWalletToken | String               | Wallet Token                                 | M       | Must allow `PRESENT_VP` or `LIST_VC_AND_PRESENT_VP` |
+| authRequest  | AuthorizationRequest | Verifier authorization request carrying the DCQL query | M | [AuthorizationRequest](#7-authorizationrequest) |
+
+### Returns
+
+| Type                 | Description                                                | **M/O** | **Note** |
+|----------------------|------------------------------------------------------------|---------|----------|
+| [MatchedCredential]  | One entry per matched credential, in DCQL declaration order | M      | [MatchedCredential](#8-matchedcredential) |
+
+### Usage
+
+```swift
+let matched = try WalletAPI.shared.matchCredentials(hWalletToken: hWalletToken,
+                                                    authRequest: authRequest)
+```
+
+<br>
+
+## 7.7. createVpToken
+
+### Description
+`Builds the authorization response body carrying the vp_token for the selected credentials.`
+
+The returned data is transfer-ready: POST it to the request's `response_uri` as
+`application/x-www-form-urlencoded`. For `direct_post.jwt` the body is JWE-sealed with the
+verifier's key from `client_metadata`.
+
+Consent is given per credential, not per claim: to withhold a claim the app drops the whole
+`MatchedCredential`, and each remaining entry must keep the `claimCodes` that `matchCredentials`
+produced.
+
+### Declaration
+
+```swift
+func createVpToken(hWalletToken: String, authRequest: AuthorizationRequest, matchedCredentials: [MatchedCredential], passcode: String?) throws -> Data
+```
+
+### Parameters
+
+| Name               | Type                 | Description                                          | **M/O** | **Note** |
+|--------------------|----------------------|------------------------------------------------------|---------|----------|
+| hWalletToken       | String               | Wallet Token                                         | M       | Must allow `PRESENT_VP` or `LIST_VC_AND_PRESENT_VP` |
+| authRequest        | AuthorizationRequest | The request the selection was matched against        | M       | [AuthorizationRequest](#7-authorizationrequest) |
+| matchedCredentials | [MatchedCredential]  | The credentials to present, as returned by `matchCredentials` minus the refused entries | M | [MatchedCredential](#8-matchedcredential) |
+| passcode           | String?              | PIN when the holder key is PIN-protected; `nil` for biometrics | O | |
+
+### Returns
+
+| Type | Description                     | **M/O** | **Note** |
+|------|---------------------------------|---------|----------|
+| Data | Transfer-ready response body    | M       | POST to `authRequest.responseUri` |
+
+### Usage
+
+```swift
+let body = try WalletAPI.shared.createVpToken(hWalletToken: hWalletToken,
+                                              authRequest: authRequest,
+                                              matchedCredentials: selected,
+                                              passcode: passcode)
+```
+
+<br>
+
+## 7.8. requestRevokeOID4VC
+
+### Description
+`Ask the issuer to revoke a stored OID4VC credential.`
+
+Fetches a `c_nonce` from `metadata.nonceEndpoint`, then signs a revocation token
+(`typ: opendid-credential-revocation+jwt`) over it and the credential's status list entry with the
+key the credential is bound to. The token is posted to `metadata.credentialRevocationEndpoint`.
+The token's `kid` is the holder DID with the DID Document's current `versionId` and that key's id.
+
+The call succeeds when the issuer answers 200, including for a credential it has already revoked.
+The stored credential is left as it is. Deleting it or marking it as revoked afterwards is up to
+the app. Each call fetches a fresh nonce, so a call whose response was lost can simply be repeated.
+
+### Declaration
+
+```swift
+func requestRevokeOID4VC(hWalletToken: String, metadata: IssuerMetadataResponse, vcId: String, passcode: String?) async throws
+```
+
+### Parameters
+
+| Name         | Type                   | Description                         | **M/O** | **Note** |
+|--------------|------------------------|-------------------------------------|---------|----------|
+| hWalletToken | String                 | Wallet Token                        | M       | Must allow `REMOVE_VC` |
+| metadata     | IssuerMetadataResponse | Metadata of the credential's issuer | M       | `nonceEndpoint` and `credentialRevocationEndpoint` are required. [IssuerMetadataResponse](DataModel.md#12-issuermetadataresponse) |
+| vcId         | String                 | Credential ID to revoke             | M       |          |
+| passcode     | String                 | PIN                                 | O       | Required when the credential is bound to the PIN key; nil for the biometric key |
+
+### Returns
+
+Void
+
+### Errors
+
+- `MSDKWLT05002` (`verifyParameterFail`): `vcId` is empty, the metadata has no `nonceEndpoint` or
+  `credentialRevocationEndpoint`, or the credential carries no status list entry
+- `MSDKWLT06504` (`credentialNotFound`): no stored credential has this id
+- `MSDKWLT06505` (`holderKeyNotFound`): the credential's key is missing or is not an
+  authentication method of the holder DID Document
+- Communication errors: the issuer did not answer 200. The server's `{code, description}` body is
+  carried in the error message
+
+### Usage
+
+```swift
+try await WalletAPI.shared.requestRevokeOID4VC(hWalletToken: hWalletToken,
+                                               metadata: metadata,
+                                               vcId: credentialId,
+                                               passcode: nil)
+try WalletAPI.shared.deleteOID4VCs(hWalletToken: hWalletToken, ids: [credentialId])
+```
+
+<br>
+
+## 8. Proximity
+
+Presentation to a reader in proximity, over BLE/NFC rather than over the web. What this section
+covers today is ISO/IEC 18013-5 device retrieval of the mdocs issued through section 7. This is not
+OpenID4VP: the request is a `DeviceRequest` from a reader, not a DCQL query from a verifier, and the
+two flows share only the claim-code scheme. Proximity is split between this SDK and a transport
+SDK: the transport SDK runs the session (BLE/NFC, session encryption) and hands over the decrypted
+`DeviceRequest` bytes; this SDK matches them against the stored mdocs and, after consent, builds the
+`DeviceResponse` for the transport SDK to encrypt and send. `readerAuth` is not read, and `version`
+is not compared.
+
+## 8.1. matchMdocRequest
+
+### Description
+`Finds the stored mdocs that can answer an ISO/IEC 18013-5 proximity request.`
+
+A document is returned when it can fill **at least one** requested element; what it cannot fill is
+listed in `missing`, so the consent screen can show both. Whether a partial answer is enough is the
+reader's business rule, not this SDK's. Documents outside their validity window are not filtered
+out. A `docRequest` that no stored document can answer is simply absent from the result — the app
+compares `docRequestIndex` against the requests it received.
+
+### Declaration
+
+```swift
+func matchMdocRequest(hWalletToken: String, deviceRequest: Data) throws -> [MdocRequestedDocument]
+```
+
+### Parameters
+
+| Name          | Type   | Description                                                 | **M/O** | **Note** |
+|---------------|--------|-------------------------------------------------------------|---------|----------|
+| hWalletToken  | String | Wallet Token                                                | M       | Must allow `PRESENT_VP` or `LIST_VC_AND_PRESENT_VP` |
+| deviceRequest | Data   | The `DeviceRequest` CBOR, as the transport SDK decrypted it | M       |          |
+
+### Returns
+
+| Type                    | Description                                                                                   | **M/O** | **Note** |
+|-------------------------|-----------------------------------------------------------------------------------------------|---------|----------|
+| [MdocRequestedDocument] | One entry per (docRequest, document) pair that can answer something, ordered by request index and then credential id | M | [MdocRequestedDocument](#9-mdocrequesteddocument) |
+
+### Throws
+
+- `MSDKWLT06620` (`invalidDeviceRequest`): `deviceRequest` is not a well-formed `DeviceRequest`
+- `MSDKWLT06600` (`noMatchedMdocDocuments`): no stored document can answer any `docRequest`
+
+### Usage
+
+```swift
+let matched = try WalletAPI.shared.matchMdocRequest(hWalletToken: hWalletToken,
+                                                    deviceRequest: deviceRequest)
+```
+
+<br>
+
+## 8.2. createDeviceResponse
+
+### Description
+`Builds the DeviceResponse for the documents and elements the holder agreed to.`
+
+The app expresses consent by editing what `matchMdocRequest` returned: drop a code from
+`claimCodes` to withhold an element, drop an entry of the array to withhold a document. An entry
+may also carry elements the reader did not request: append codes taken from the document's
+`Mdoc.consentItems`. Whether to add them is the holder's call and is not judged here;
+only a code the document does not hold, or one marked `isAmbiguous`, is rejected. Refusing
+everything is expressed by **not calling this** and letting the transport SDK end the session; an
+empty `selected` is rejected. The request is matched again here rather than trusted, and each
+entry has to answer a request in that fresh match.
+
+`sessionTranscript` is used **as received**: either `SessionTranscriptBytes`
+(`#6.24(bstr .cbor SessionTranscript)`, what the transport SDK hands on) or the bare
+`SessionTranscript` array. Neither is re-encoded.
+
+Every document is authenticated with `deviceSignature`, reported per credential in `authMethods`.
+No MAC is produced: the same device key signs this document's OpenID4VP presentations, and a single
+mdoc authentication key must not produce both MACs and signatures (ISO/IEC 18013-5 9.1.3.4). The holder key is used under one authentication
+context, so a Secure Enclave key that asks the user to confirm asks once for the whole call.
+
+The returned `response` is the **plaintext** `DeviceResponse`; the transport SDK encrypts it before
+sending.
+
+### Declaration
+
+```swift
+func createDeviceResponse(hWalletToken: String, deviceRequest: Data, sessionTranscript: Data, selected: [MdocRequestedDocument], passcode: String? = nil) throws -> MdocDeviceResponse
+```
+
+### Parameters
+
+| Name              | Type                    | Description                                                        | **M/O** | **Note** |
+|-------------------|-------------------------|--------------------------------------------------------------------|---------|----------|
+| hWalletToken      | String                  | Wallet Token                                                       | M       | Must allow `PRESENT_VP` or `LIST_VC_AND_PRESENT_VP` |
+| deviceRequest     | Data                    | The same `DeviceRequest` bytes passed to `matchMdocRequest`        | M       | Matched again here rather than trusted |
+| sessionTranscript | Data                    | The transcript from the transport SDK, as received                 | M       | `SessionTranscriptBytes` or the bare `SessionTranscript` array |
+| selected          | [MdocRequestedDocument] | The edited result of `matchMdocRequest`                            | M       | [MdocRequestedDocument](#9-mdocrequesteddocument). Must not be empty |
+| passcode          | String?                 | PIN when the holder key is PIN-protected; `nil` for biometrics     | O       | Defaults to `nil` |
+
+### Returns
+
+| Type               | Description                                                     | **M/O** | **Note** |
+|--------------------|-----------------------------------------------------------------|---------|----------|
+| MdocDeviceResponse | The plaintext `DeviceResponse` and the method used per document | M       | [MdocDeviceResponse](#10-mdocdeviceresponse) |
+
+### Throws
+
+- `MSDKWLT06620` (`invalidDeviceRequest`): `deviceRequest` is not a well-formed `DeviceRequest`
+- `MSDKWLT06621` (`invalidSessionTranscript`): `sessionTranscript` is neither form of the transcript
+- `MSDKWLT06600` (`noMatchedMdocDocuments`): no stored document can answer any `docRequest`
+- `MSDKWLT06610` (`emptyMdocSelection`): `selected` is empty
+- `MSDKWLT06611` (`invalidSelectedMdocDocuments`): an entry does not belong to the fresh match, or names a code its document cannot disclose (not held, or ambiguous)
+- `MSDKWLT06612` (`emptyMdocClaimCodes`): an entry carries no claim code
+- `MSDKWLT06613` (`duplicateSelectedMdocDocument`): the same document is selected twice for the same `docRequest`
+- `MSDKWLT06614` (`duplicateMdocClaimCode`): an entry names the same claim code twice
+- `MSDKWLT06504` (`credentialNotFound`): a selected credential is no longer in the wallet
+- `MSDKWLT06505` (`holderKeyNotFound`): the device key bound to a selected document is missing
+
+### Usage
+
+```swift
+let matched = try WalletAPI.shared.matchMdocRequest(hWalletToken: hWalletToken,
+                                                    deviceRequest: deviceRequest)
+// ... consent screen: the holder withholds an element by dropping its code,
+//     a document by dropping its entry, and adds an unrequested element by
+//     appending its code from Mdoc.consentItems ...
+let result = try WalletAPI.shared.createDeviceResponse(hWalletToken: hWalletToken,
+                                                       deviceRequest: deviceRequest,
+                                                       sessionTranscript: sessionTranscript,
+                                                       selected: selected,
+                                                       passcode: passcode)
+transport.send(deviceResponse: result.response)   // the transport SDK encrypts it
+```
+
+<br>
+
 # Enumerators
 ## 1. WalletTokenPurposeEnum
 
@@ -1588,7 +2157,7 @@ public enum WalletTokenPurposeEnum: Int, Jsonable {
 ### Declaration
 
 ```swift
-public struct WalletTokenSeed {
+public struct WalletTokenSeed: Jsonable {
     var purpose: WalletTokenPurposeEnum
     var pkgName: String
     var nonce: String
@@ -1601,11 +2170,11 @@ public struct WalletTokenSeed {
 
 | Name       | Type                   | Description        | **M/O** | **Note**                                          |
 | ---------- | ---------------------- | ------------------ | ------- | ------------------------------------------------- |
-| purpose    | WalletTokenPurposeEnum | token purpose    | M       | [WalletTokenPurposeEnum](#1-wallet_token_purpose) |
+| purpose    | WalletTokenPurposeEnum | token purpose    | M       | [WalletTokenPurposeEnum](#1-wallettokenpurposeenum) |
 | pkgName    | String                 | ca Package Name    | M       |                                                   |
 | nonce      | String                 | wallet nonce       | M       |                                                   |
 | validUntil | String                 | token expried date | M       |                                                   |
-| userId     | String                 | user ID            | M       |                                                   |
+| userId     | String?                | user ID            | O       |                                                   |
 <br>
 
 ## 2. WalletTokenData
@@ -1617,12 +2186,12 @@ public struct WalletTokenSeed {
 ### Declaration
 
 ```swift
-public struct WalletTokenData: Jsonable {
+public struct WalletTokenData: Jsonable, ProofContainer {
     var seed: WalletTokenSeed
     var sha256_pii: String
     var provider: Provider
     var nonce: String
-    var proof: Proof
+    var proof: Proof?
 }
 ```
 
@@ -1634,7 +2203,7 @@ public struct WalletTokenData: Jsonable {
 | sha256_pii | String          | Hash value of user PII      | M       |                                       |
 | provider   | Provider        | Wallet business information | M       | [Provider](#3-provider)               |
 | nonce      | String          | provider nonce              | M       |                                       |
-| proof      | Proof           | provider proof              | M       |                                       |
+| proof      | Proof?          | provider proof              | O       |                                       |
 <br>
 
 ## 3. Provider
@@ -1669,11 +2238,11 @@ public struct Provider: Jsonable {
 ### Declaration
 
 ```swift
-public struct SignedDidDoc: Jsonable {
+public struct SignedDIDDoc: Jsonable, ProofContainer {
     var ownerDidDoc: String
     var wallet: Wallet
     var nonce: String
-    var proof: Proof
+    var proof: Proof?
 }
 ```
 
@@ -1684,7 +2253,7 @@ public struct SignedDidDoc: Jsonable {
 | ownerDidDoc | String | Multibase encoded value of ownerDidDoc                        | M       |          |
 | wallet      | Wallet | An object consisting of the wallet's ID and the wallet's DID. | M       |          |
 | nonce       | String | wallet nonce                                                  | M       |          |
-| proof       | Proof  | wallet proof                                                  | M       |          |
+| proof       | Proof? | wallet proof                                                  | O       |          |
 <br>
 
 ## 5. SignedWalletInfo
@@ -1696,10 +2265,10 @@ public struct SignedDidDoc: Jsonable {
 ### Declaration
 
 ```swift
-public struct SignedWalletInfo: Jsonable {
+public struct SignedWalletInfo: Jsonable, ProofContainer {
     var wallet: Wallet
     var nonce: String
-    var proof: Proof
+    var proof: Proof?
 }
 ```
 
@@ -1709,7 +2278,7 @@ public struct SignedWalletInfo: Jsonable {
 | ------ | ------ | ------------------------------------------------------------- | ------- | -------- |
 | wallet | Wallet | An object consisting of the wallet's ID and the wallet's DID. | M       |          |
 | nonce  | String | wallet nonce                                                  | M       |          |
-| proof  | Proof  | wallet proof                                                  | M       |          |
+| proof  | Proof? | wallet proof                                                  | O       |          |
 <br>
 
 ## 6. DIDAuth
@@ -1721,10 +2290,10 @@ public struct SignedWalletInfo: Jsonable {
 ### Declaration
 
 ```swift
-public struct DIDAuth: Jsonable {
+public struct DIDAuth: Jsonable, ProofContainer {
     var did: String
     var authNonce: String
-    var proof: Proof
+    var proof: Proof?
 }
 ```
 
@@ -1734,5 +2303,152 @@ public struct DIDAuth: Jsonable {
 | --------- | ------ | ------------------------------------- | ------- | -------- |
 | did       | String | DID of the person being authenticated | M       |          |
 | authNonce | String | Nonce for DID Auth                    | M       |          |
-| proof     | Proof  | authentication proof                  | M       |          |
+| proof     | Proof? | authentication proof                  | O       |          |
 <br>
+
+## 7. AuthorizationRequest
+
+### Description
+
+`OpenID4VP authorization request received from the verifier.`
+
+### Declaration
+
+```swift
+public struct AuthorizationRequest: Jsonable, FromSnake {
+    public let responseUri: String
+    public let nonce: String
+    public let state: String
+    public let clientId: String
+    public let responseType: String
+    public let responseMode: String
+    public let dcqlQuery: DCQLQuery
+    public let clientMetadata: [String: AnyJSON]
+    public let iat: Int
+}
+```
+
+### Property
+
+| Name           | Type                 | Description                                              | **M/O** | **Note** |
+| -------------- | -------------------- | -------------------------------------------------------- | ------- | -------- |
+| responseUri    | String               | Endpoint the response body is POSTed to                  | M       |          |
+| nonce          | String               | Verifier nonce, bound into the presentation              | M       |          |
+| state          | String               | Verifier state, echoed back in the response              | M       |          |
+| clientId       | String               | Verifier identifier; used as the presentation audience   | M       |          |
+| responseType   | String               | OAuth response type                                      | M       |          |
+| responseMode   | String               | `direct_post` or `direct_post.jwt`                       | M       | Other modes are rejected (`MSDKWLT06509`) |
+| dcqlQuery      | DCQLQuery            | The credential query to match against                    | M       |          |
+| clientMetadata | [String: AnyJSON]    | Verifier metadata; carries the response-encryption key for `direct_post.jwt` | M | |
+| iat            | Int                  | Issued-at timestamp of the request                       | M       |          |
+<br>
+
+## 8. MatchedCredential
+
+### Description
+
+`One matched credential for a single DCQL credential query.`
+
+Returned by `matchCredentials` and passed back to `createVpToken`. The app may drop entries the
+holder refuses, or rebuild the list through the public initializer, but must not narrow an entry's
+`claimCodes`.
+
+### Declaration
+
+```swift
+public struct MatchedCredential {
+    public let queryId: String
+    public let credentialId: String
+    public let claimCodes: [String]
+}
+```
+
+### Property
+
+| Name         | Type     | Description                                                   | **M/O** | **Note** |
+| ------------ | -------- | ------------------------------------------------------------- | ------- | -------- |
+| queryId      | String   | The DCQL credential query id this match answers (`dcql_query.credentials[].id`) | M | |
+| credentialId | String   | The matched stored credential id                              | M       |          |
+| claimCodes   | [String] | The claims to disclose — the ones the query asked for, or every claim the credential can disclose when it asked for the whole credential | M | Opaque values: display and compare them, never split or assemble them |
+<br>
+
+## 9. MdocRequestedDocument
+
+### Description
+
+`One match of an ISO/IEC 18013-5 proximity request: a requested document, and a stored document that can fill at least one of its elements.`
+
+Returned by `matchMdocRequest` and passed back, edited, to `createDeviceResponse`. Filling every
+requested element is not required — what cannot be filled is listed in `missing`.
+
+### Declaration
+
+```swift
+public struct MdocRequestedDocument {
+    public let docRequestIndex: Int
+    public let docType: String
+    public let credentialId: String
+    public let claimCodes: [String]
+    public let intentToRetain: [String: Bool]
+    public let missing: [String]
+}
+```
+
+### Property
+
+| Name            | Type           | Description                                                                 | **M/O** | **Note** |
+| --------------- | -------------- | --------------------------------------------------------------------------- | ------- | -------- |
+| docRequestIndex | Int            | Zero-based index into `DeviceRequest.docRequests` this entry answers        | M       | `docType` cannot identify a request: a reader may ask for the same type twice with different elements |
+| docType         | String         | The requested `ItemsRequest.docType`                                        | M       |          |
+| credentialId    | String         | The stored document that can fill at least one requested element            | M       | Same value as `MdocCredentialItem.id` |
+| claimCodes      | [String]       | The elements to disclose, as codes                                          | M       | Opaque values: drop one to withhold the element, append one from `Mdoc.consentItems` to add an unrequested element; never split or assemble them |
+| intentToRetain  | [String: Bool] | The reader's retention intent per code, over `claimCodes` and `missing` together | M  | Output only; `createDeviceResponse` does not read it back |
+| missing         | [String]       | Requested elements this document cannot supply, in the same code form       | M       | Covers elements not held and elements held under an ambiguous code |
+<br>
+
+## 10. MdocDeviceResponse
+
+### Description
+
+`A built DeviceResponse, and how each document in it was authenticated.`
+
+### Declaration
+
+```swift
+public struct MdocDeviceResponse {
+    public let response: Data
+    public let authMethods: [String: MdocDeviceAuthMethod]
+}
+```
+
+### Property
+
+| Name        | Type                           | Description                                              | **M/O** | **Note** |
+| ----------- | ------------------------------ | -------------------------------------------------------- | ------- | -------- |
+| response    | Data                           | The `DeviceResponse` CBOR, **plaintext**                 | M       | The transport SDK encrypts it before sending |
+| authMethods | [String: MdocDeviceAuthMethod] | `credentialId` → the method actually used for that document | M    | [MdocDeviceAuthMethod](#101-mdocdeviceauthmethod). Keyed by credential, since a response may carry the same doctype twice |
+<br>
+
+## 10.1. MdocDeviceAuthMethod
+
+### Description
+
+`How one document in a DeviceResponse was authenticated.`
+
+### Declaration
+
+```swift
+public enum MdocDeviceAuthMethod: String, Sendable {
+    case deviceSignature
+    case deviceMac
+}
+```
+
+### Property
+
+| Value           | Description                                                                 | **Note** |
+| --------------- | --------------------------------------------------------------------------- | -------- |
+| deviceSignature | ECDSA signature with the document's device key                              | Used for every document |
+| deviceMac       | HMAC with the `EMacKey` derived from ECDH with the reader's ephemeral key   | Not produced at present. Kept so the type stays stable |
+<br>
+

@@ -8,8 +8,8 @@ Open DID에 필요한 WalletToken, Lock/Unlock, Key, DID Document(DID 문서), V
 |-------------------|-----------------------------|
 | OS                | iOS                         |
 | Language          | Swift 5.8                   |
-| IDE               | Xcode 26.0.1                |
-| Compatibility     | iOS 15.0 이상                |
+| IDE               | Xcode 27.2                  |
+| Compatibility     | iOS 17.0 이상                |
 | Test Environment  | iPhone 15 (17.5) 시뮬레이터   |
 
 
@@ -29,12 +29,10 @@ Open DID에 필요한 WalletToken, Lock/Unlock, Key, DID Document(DID 문서), V
     DIDWalletSDK.xcframework
     ```
 3. 프레임워크를 `Embed & Sign`으로 설정합니다.
-4. 앱 프로젝트의 `Package Dependencies`에서 `+`를 눌러 다음 항목을 추가합니다.
-    ```text
-    https://github.com/apple/swift-collections.git
-    Exact Version 1.1.4
-    ```
-5. **Choose Package Products** 화면에서 **OrderedCollections** 항목을 선택한 후, **Add to Target**을 앱 타겟으로 설정합니다.
+
+> **`2.0.2` 이하에서 올라오는 앱을 위한 안내:** 해당 버전까지는 앱의 `Package Dependencies`에
+> `swift-collections`(Exact Version 1.1.4)를 추가하는 단계가 필요했습니다. 이제 이 라이브러리는
+> SDK 내부 구현이 되어 그 단계가 필요 없으며, 앱이 직접 사용하지 않는다면 선언을 제거해도 됩니다.
 
 <br>
 
@@ -55,15 +53,18 @@ XCFramework를 수동으로 복사하지 않아도 Xcode에서 직접 패키지�
 
 ### 참고사항
 - SPM을 사용할 경우 XCFramework를 수동으로 추가할 필요가 없습니다.
-- `swift-collections`은 `Package.swift`에 정의되어 있다면 자동으로 의존성 처리됩니다.
+- `swift-collections`은 전이 의존성으로 자동 처리됩니다. SDK 공개 API에 노출되지 않으므로 앱이 직접 선언하거나 버전을 고정할 필요가 없습니다.
 - Swift Package Manager는 Xcode 12 이상을 권장합니다.
 <br>
 
 ## 최적화
-ZKP 관련 기능 사용 시 BigInt 관련 최적화 이슈가 있습니다.
-- `DIDWalletSDK.xcframework` 사용 시에는 문제가 발생하지 않습니다.
-- `DIDWalletSDK` 프로젝트를 직접 참조하여 사용할 경우, ZKP 관련 연산을 수행하는 모든 API에서 지연이 발생할 수 있습니다.
-- 해당 문제를 해결하려면 `Build Configuration`을 `Release`로 변경해야 합니다.
+BigInt 비중이 큰 P-256 / ZKP 연산은 Release로 미리 빌드된 바이너리 프레임워크
+(`BigIntKit`)로 제공됩니다.
+- SPM으로 소스를 참조해도 Debug에서 큰 정수 연산 지연이 발생하지 않습니다 —
+  `Build Configuration`을 변경할 필요가 없습니다.
+- `DIDWalletSDK.xcframework`는 그대로 완전히 최적화되어 있습니다.
+- 참고: SDK 타깃 자체는 앱의 빌드 구성으로 컴파일되므로, 매우 무거운 ZKP
+  흐름에는 약간의 Debug 오버헤드가 남을 수 있습니다.
 
 <br>
 

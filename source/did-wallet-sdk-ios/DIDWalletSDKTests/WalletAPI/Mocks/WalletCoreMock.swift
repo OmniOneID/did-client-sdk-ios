@@ -15,6 +15,7 @@
  */
 
 import Foundation
+import LocalAuthentication
 @testable import DIDWalletSDK
 
 class WalletCoreMock: WalletCoreImpl {
@@ -87,7 +88,7 @@ class WalletCoreMock: WalletCoreImpl {
         self.holderDidManager = try! DIDManager(fileName: "holder")
         self.vcManager = try! VCManager(fileName: "vc")
         
-        WalletLogger.shared.debug("succeed create Wallet")
+        WalletLogger.debug("succeed create Wallet")
     }
     
     public func isSavedKey(keyId: String) throws -> Bool {
@@ -139,7 +140,7 @@ class WalletCoreMock: WalletCoreImpl {
     public func isExistWallet() -> Bool {
         
         if !deviceKeyManager.isAnyKeysSaved && !deviceDidManager.isSaved {
-            WalletLogger.shared.debug("deviceKey not created")
+            WalletLogger.debug("deviceKey not created")
             return false
         }
         
@@ -158,7 +159,7 @@ class WalletCoreMock: WalletCoreImpl {
             let bioKeyRequest = SecureKeyGenRequest(id: keyId, accessMethod: .currentSet, prompt: promptMsg ?? "please regist your biometrics")
             try holderKeyManager.generateKey(keyGenRequest: bioKeyRequest)
         }
-        // 무인증 (keyagree)
+        // No authentication (keyagree)
         else if try !holderKeyManager.isKeySaved(id: "keyagree") && keyId == "keyagree" {
             let keyagreeKeyRequest = WalletKeyGenRequest(algorithmType: .secp256r1, id: keyId, methodType: .none)
             try holderKeyManager.generateKey(keyGenRequest: keyagreeKeyRequest)
@@ -167,15 +168,39 @@ class WalletCoreMock: WalletCoreImpl {
         }
     }
     
-    public func sign(keyId: String, pin: Data? = nil, data: Data, type: DidDocumentType) throws -> Data {
+    public func canKeyAgree(keyId: String) throws -> Bool {
+        if try WalletLockManager().isRegLock() && WalletLockManagerMock.isLock {
+            throw WalletAPIError.lockedWallet.getError()
+        }
+        return try holderKeyManager.canKeyAgree(id: keyId)
+    }
+
+    public func keyAgreement(keyId: String,
+                             pin: Data?,
+                             publicKey: Data,
+                             context: LAContext? = nil) throws -> Data {
+        if try WalletLockManager().isRegLock() && WalletLockManagerMock.isLock {
+            throw WalletAPIError.lockedWallet.getError()
+        }
+        return try holderKeyManager.keyAgreement(id: keyId,
+                                                 pin: pin,
+                                                 publicKey: publicKey,
+                                                 context: context)
+    }
+
+    public func sign(keyId: String,
+                     pin: Data? = nil,
+                     data: Data,
+                     type: DidDocumentType,
+                     context: LAContext? = nil) throws -> Data {
         if try WalletLockManager().isRegLock() && WalletLockManagerMock.isLock {
             throw WalletAPIError.lockedWallet.getError()
         }
 
         if type == DidDocumentType.DeviceDidDocument {
-            return try deviceKeyManager.sign(id: keyId, digest: data)
+            return try deviceKeyManager.sign(id: keyId, digest: data, context: context)
         } else {
-            return try holderKeyManager.sign(id: keyId, pin: pin, digest: data)
+            return try holderKeyManager.sign(id: keyId, pin: pin, digest: data, context: context)
         }
     }
     
@@ -185,24 +210,24 @@ class WalletCoreMock: WalletCoreImpl {
         }
 
         let did = try DIDManager.genDID(methodName: "omn")
-        WalletLogger.shared.debug("DID String : \(did)")
+        WalletLogger.debug("DID String : \(did)")
         
         if try deviceKeyManager.isKeySaved(id: "assert") == false {
             let freeKeyRequest = WalletKeyGenRequest(algorithmType: .secp256r1, id: "assert", methodType: .none)
             try deviceKeyManager.generateKey(keyGenRequest: freeKeyRequest)
-            WalletLogger.shared.debug("device assert Key 생성 완료")
+            WalletLogger.debug("device assert key generated")
         }
         
         if try deviceKeyManager.isKeySaved(id: "keyagree") == false {
             let freeKeyRequest = WalletKeyGenRequest(algorithmType: .secp256r1, id: "keyagree", methodType: .none)
             try deviceKeyManager.generateKey(keyGenRequest: freeKeyRequest)
-            WalletLogger.shared.debug("device keyagree Key 생성 완료")
+            WalletLogger.debug("device keyagree key generated")
         }
         
         if try deviceKeyManager.isKeySaved(id: "auth") == false {
             let freeKeyRequest = WalletKeyGenRequest(algorithmType: .secp256r1, id: "auth", methodType: .none)
             try deviceKeyManager.generateKey(keyGenRequest: freeKeyRequest)
-            WalletLogger.shared.debug("device auth Key 생성 완료")
+            WalletLogger.debug("device auth key generated")
         }
         
         let keyInfo = try deviceKeyManager.getKeyInfos(ids: ["assert", "keyagree", "auth"])
@@ -212,12 +237,12 @@ class WalletCoreMock: WalletCoreImpl {
         keyInfos.append(DIDKeyInfo(keyInfo: keyInfo[1], methodType: [.keyAgreement]))
         keyInfos.append(DIDKeyInfo(keyInfo: keyInfo[2], methodType: [.authentication]))
         
-        WalletLogger.shared.debug("keyInfos: \(keyInfos)")
+        WalletLogger.debug("keyInfos: \(keyInfos)")
         
         try deviceDidManager.createDocument(did: did, keyInfos: keyInfos, controller: "did:omn:tas", service: nil)
         
         let deviceDidDoc = try deviceDidManager.getDocument()
-        WalletLogger.shared.debug("deviceDidDoc: \(try deviceDidDoc.toJson())")
+        WalletLogger.debug("deviceDidDoc: \(try deviceDidDoc.toJson())")
         //        try deviceDidManager.saveDocument()
         return deviceDidDoc
     }
@@ -228,7 +253,7 @@ class WalletCoreMock: WalletCoreImpl {
         }
         
         let did = try DIDManager.genDID(methodName: "omn")
-        WalletLogger.shared.debug("DID String : \(did)")
+        WalletLogger.debug("DID String : \(did)")
         
         
         var keyInfo: [KeyInfo]
@@ -244,12 +269,12 @@ class WalletCoreMock: WalletCoreImpl {
             keyInfos.append(DIDKeyInfo(keyInfo: keyInfo[1], methodType: [.assertionMethod, .authentication]))
         }
         
-        WalletLogger.shared.debug("keyInfos: \(keyInfos)")
+        WalletLogger.debug("keyInfos: \(keyInfos)")
         
         try holderDidManager.createDocument(did: did, keyInfos: keyInfos, controller: "did:omn:tas", service: nil)
         
         let holderDidDoc = try holderDidManager.getDocument()
-        WalletLogger.shared.debug("holderDidDoc: \(try holderDidDoc.toJson())")
+        WalletLogger.debug("holderDidDoc: \(try holderDidDoc.toJson())")
         
         try holderDidManager.saveDocument()
         
@@ -348,5 +373,25 @@ class WalletCoreMock: WalletCoreImpl {
         }
         
         try holderKeyManager.changePin(id: id, oldPin: oldPIN.data(using: .utf8)!, newPin: newPIN.data(using: .utf8)!)
+    }
+
+    public func addOID4VCICredential(credential: OID4VCICredential) throws -> Bool {
+        return true
+    }
+
+    public func getAllOID4VCICredentials() throws -> [any CredentialItem] {
+        return []
+    }
+
+    public func getOID4VCICredentials(ids: [String]) throws -> [any CredentialItem] {
+        return []
+    }
+
+    public func deleteOID4VCICredential(ids: [String]) throws -> Bool {
+        return true
+    }
+
+    public func isAnyOID4VCICredentialsSaved() -> Bool {
+        return false
     }
 }

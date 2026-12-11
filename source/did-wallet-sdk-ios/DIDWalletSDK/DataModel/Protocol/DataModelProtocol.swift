@@ -32,13 +32,19 @@ struct AnyCodingKey: CodingKey {
     }
 }
 
-public protocol OrderedJson {}
+protocol OrderedJson {}
 public protocol FromSnake {}
 
 //MARK: - Jsonable
 /// Model to Json, and vice versa
-public protocol Jsonable : Codable
+///
+/// `Sendable` is part of the contract: these models are values the SDK hands across concurrency
+/// domains, and a public type's `Sendable` status is not inferred outside its module — the library
+/// has to state it. Conforming types must therefore be value types whose stored properties are
+/// themselves Sendable.
+public protocol Jsonable : Codable, Sendable
 {
+    init(fromMultibase encoded: String) throws
     init(from jsonData: Data) throws
     init(from jsonString: String) throws
     func toJsonData(isPretty: Bool) throws -> Data
@@ -47,6 +53,13 @@ public protocol Jsonable : Codable
 
 public extension Jsonable
 {
+    init(fromMultibase encoded: String) throws
+    {
+        let decoded = try MultibaseUtils.decode(encoded: encoded)
+        
+        try self.init(from: decoded)
+    }
+    
     init(from jsonData: Data) throws {
         do
         {
@@ -203,53 +216,6 @@ extension ConvertibleFromAlgorithmType
     {
         let rawString = algorithmType.rawValue + Self.commonString
         return Self.init(rawValue: rawString)!
-    }
-}
-
-
-//MARK: - Loopable
-
-public protocol Loopable : Hashable
-{
-    var allProperties: [String: Any] { get }
-    static func == (lhs : Self, rhs : Self) -> Bool
-}
-
-extension Loopable {
-    public var allProperties: [String: Any]
-    {
-        var result = [String: Any]()
-        Mirror(reflecting: self).children.forEach { child in
-            if let property = child.label {
-                result[property] = child.value
-            }
-        }
-        return result
-    }
-    
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.hashedValue() == rhs.hashedValue()
-    }
-    
-    func hashedValue() -> Int
-    {
-        var hasher: Hasher = .init()
-        self.hash(into: &hasher)
-        let hashed = hasher.finalize()
-        
-        return hashed
-    }
-    
-    public func hash(into hasher: inout Hasher)
-    {
-        let properties = allProperties
-        for key in properties.keys.sorted() {
-            
-            if let h = properties[key] as? AnyHashable {
-                let cover = "\(h)"
-                hasher.combine(cover)
-            }
-        }
     }
 }
 

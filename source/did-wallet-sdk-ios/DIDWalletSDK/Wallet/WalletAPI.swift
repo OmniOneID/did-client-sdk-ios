@@ -95,6 +95,26 @@ extension WalletAPI : IWalletService
         return try await walletToken.createNonceForWalletToken(walletTokenData: walletTokenData, APIGatewayURL: APIGatewayURL)
     }
     
+    /// Issues a wallet token locally, without contacting the CAS.
+    ///
+    /// Available once the wallet has been personalized online (`bindUser`) and only for the
+    /// read and presentation purposes: `LIST_VC`, `DETAIL_VC`, `PRESENT_VP`,
+    /// `LIST_VC_AND_PRESENT_VP`. The call is synchronous and performs no network I/O.
+    /// Unlike `createNonceForWalletToken` it returns the hWalletToken itself, not a nonce.
+    /// The stored token is replaced, so a token obtained earlier by either path stops verifying.
+    ///
+    /// - Parameters:
+    ///   - purpose: The purpose of the wallet token. Must be one of the four listed above.
+    ///   - pkgName: The package name associated with the wallet token.
+    /// - Returns: The hWalletToken to pass to the APIs that accept the given purpose.
+    /// - Throws: `WalletAPIError.verifyParameterFail` for an empty `pkgName` or a purpose outside
+    ///           the list, `WalletAPIError.notPersonalized` if the wallet has never been personalized,
+    ///           `WalletAPIError.insertQueryFail` if the token could not be stored.
+    public func createLocalWalletToken(purpose: WalletTokenPurposeEnum, pkgName: String) throws -> String
+    {
+        return try walletToken.createLocalWalletToken(purpose: purpose, pkgName: pkgName)
+    }
+    
     /// Attempts to bind a user using the provided wallet token (hWalletToken).
     ///
     /// The function first logs the wallet token for debugging purposes. Then, it verifies the token
@@ -488,7 +508,6 @@ extension WalletAPI : ICredentialService
         )
         
         return try walletService.createVp(
-            hWalletToken: hWalletToken,
             claimInfos: claimInfos,
             passcode: passcode,
             verifierNonce: verifierNonce,
@@ -634,17 +653,25 @@ extension WalletAPI : ISecurityAuthService
     }
     
     /// Authenticates the lock using the provided passcode.
-    /// - Parameter passcode: The passcode to authenticate the lock.
+    /// - Parameters:
+    ///   - passcode: The passcode to authenticate the lock.
+    ///   - isChanging: Pass `true` when authenticating solely to verify the passcode
+    ///     for a change flow; the wallet's global lock state is then left unchanged.
+    ///     Defaults to `false`.
     /// - Returns: The authenticated data if the passcode is correct, otherwise nil.
     /// - Throws: An error if there is an issue with the authentication process.
-    public func authenticateLock(passcode: String) throws -> Data?
+    public func authenticateLock(passcode: String, isChanging: Bool = false) throws -> Data?
     {
-        return try lockMnr.authenticateLock(passcode: passcode)
+        return try lockMnr.authenticateLock(passcode: passcode, isChanging: isChanging)
     }
     
-    /// Checks if the lock is enabled.
-    /// - Returns: A boolean value indicating whether the lock is enabled.
-    /// - Throws: An error if there is an issue checking the lock status.
+    /// Whether the wallet has an Unlock PIN registered.
+    ///
+    /// This is the persistent setup state, not the current locked/unlocked state: it stays `true`
+    /// after a successful `authenticateLock` and survives app restarts. Use it to decide whether an
+    /// unlock step applies at all; the per-session unlock state is not exposed.
+    /// - Returns: `true` if an Unlock PIN is registered for the wallet.
+    /// - Throws: An error if the lock registration state cannot be read.
     public func isLock() throws -> Bool
     {
         return try lockMnr.isRegLock()
@@ -680,6 +707,206 @@ extension WalletAPI : ISecurityAuthService
     public func authenticatePin(id: String, pin: String) throws
     {
         try walletCore.authenticatePin(id: id, pin: pin)
+    }
+}
+
+//MARK: IOID4VCService
+extension WalletAPI : IOID4VCService
+{
+    public func requestIssueOID4VC(
+        hWalletToken: String,
+        metadata: IssuerMetadataResponse,
+        token: TokenResponse,
+        passcode: String?,
+        configurationId: String,
+        credentialIdentifier: String?,
+        APIGatewayURL: String
+    ) async throws -> String
+    {
+        try self.walletToken.verifyWalletToken(hWalletToken: hWalletToken,
+                                               purposes: [.ISSUE_VC])
+        return try await walletService.requestIssueOID4VC(metadata: metadata,
+                                                          token: token,
+                                                          passcode: passcode,
+                                                          configurationId: configurationId,
+                                                          credentialIdentifier: credentialIdentifier,
+                                                          APIGatewayURL: APIGatewayURL)
+    }
+
+    /// Asks the issuer to revoke a stored OID4VCI credential.
+    ///
+    /// Fetches a `c_nonce` from `metadata.nonceEndpoint`, signs a revocation token over it and the
+    /// credential's status list entry with the key the credential is bound to, and posts the token
+    /// to `metadata.credentialRevocationEndpoint`. The stored credential is left as it is; removing
+    /// or marking it after a successful call is up to the app.
+    ///
+    /// Each call fetches a fresh nonce, so a call whose response was lost can simply be repeated —
+    /// the issuer answers success for a credential that is already revoked.
+    ///
+    /// - Parameters:
+    ///   - hWalletToken: A wallet token issued for `REMOVE_VC`.
+    ///   - metadata: The issuer metadata of the credential's issuer.
+    ///   - vcId: The stored credential's id.
+    ///   - passcode: The PIN when the credential is bound to the PIN key; nil for the biometric key.
+    /// - Throws: When the token is invalid, an endpoint or the credential's status list entry is
+    ///   missing, the credential or its key is not found, signing fails, or the issuer does not
+    ///   answer 200.
+    public func requestRevokeOID4VC(hWalletToken: String,
+                                    metadata: IssuerMetadataResponse,
+                                    vcId: String,
+                                    passcode: String?) async throws
+    {
+        try self.walletToken.verifyWalletToken(hWalletToken: hWalletToken,
+                                               purposes: [.REMOVE_VC])
+        try await walletService.requestRevokeOID4VC(metadata: metadata,
+                                                    vcId: vcId,
+                                                    passcode: passcode)
+    }
+
+    public func getAllOID4VCs(hWalletToken: String) throws -> [any CredentialItem]
+    {
+        try self.walletToken.verifyWalletToken(hWalletToken: hWalletToken,
+                                               purposes: [.LIST_VC, .DETAIL_VC, .LIST_VC_AND_PRESENT_VP])
+        return try walletCore.getAllOID4VCICredentials()
+    }
+
+    public func getOID4VCs(hWalletToken: String, ids: [String]) throws -> [any CredentialItem]
+    {
+        try self.walletToken.verifyWalletToken(hWalletToken: hWalletToken,
+                                               purposes: [.LIST_VC, .DETAIL_VC, .LIST_VC_AND_PRESENT_VP])
+        return try walletCore.getOID4VCICredentials(ids: ids)
+    }
+
+    public func deleteOID4VCs(hWalletToken: String, ids: [String]) throws
+    {
+        try self.walletToken.verifyWalletToken(hWalletToken: hWalletToken,
+                                               purposes: [.REMOVE_VC])
+        _ = try walletCore.deleteOID4VCICredential(ids: ids)
+    }
+
+    public var isAnyOID4VCSaved: Bool {
+        return walletCore.isAnyOID4VCICredentialsSaved()
+    }
+
+
+}
+
+//MARK: IOID4VPService
+extension WalletAPI : IOID4VPService
+{
+    /// Finds the stored credentials that satisfy the verifier's DCQL query.
+    ///
+    /// The facade only verifies the wallet token and forwards to `WalletService`, which owns the
+    /// query validation, format resolution, credential lookup and matching.
+    ///
+    /// - Parameters:
+    ///   - hWalletToken: The wallet token; must allow `PRESENT_VP` or `LIST_VC_AND_PRESENT_VP`.
+    ///   - authRequest: Verifier authorization request carrying the DCQL query.
+    /// - Returns: One `MatchedCredential` per matched credential, in DCQL declaration order, each
+    ///   naming the claims it would disclose — the ones the query asked for, or all of them when it
+    ///   asked for the whole credential. Before calling `createVpToken` the app may drop entries the
+    ///   holder refuses, but must leave each remaining entry's `claimCodes` intact: the codes are
+    ///   opaque to the app, to display and compare but never to split or assemble.
+    /// - Throws: `WalletAPIError.verifyTokenFail` when token verification fails,
+    ///   `OID4VCManagerError` (065xx) when the query is invalid, its format is unsupported, or no
+    ///   credential matches.
+    public func matchCredentials(hWalletToken: String,
+                                 authRequest: AuthorizationRequest) throws -> [MatchedCredential]
+    {
+        try self.walletToken.verifyWalletToken(hWalletToken: hWalletToken,
+                                               purposes: [.PRESENT_VP, .LIST_VC_AND_PRESENT_VP])
+        return try walletService.matchCredentials(authRequest: authRequest)
+    }
+
+    /// Builds the authorization response body carrying the `vp_token` for the selected credentials.
+    ///
+    /// The facade only verifies the wallet token and forwards to `WalletService`, which owns the
+    /// argument validation, per-format VP building and response encoding (JWE-sealed for
+    /// `direct_post.jwt`). The returned data is transfer-ready — POST it to the request's
+    /// `response_uri` as `application/x-www-form-urlencoded`.
+    ///
+    /// - Parameters:
+    ///   - hWalletToken: The wallet token; must allow `PRESENT_VP` or `LIST_VC_AND_PRESENT_VP`.
+    ///   - authRequest: Verifier authorization request the selection was matched against.
+    ///   - matchedCredentials: The credentials to present, as returned by `matchCredentials` minus
+    ///     the entries the holder refused. Each entry keeps the `claimCodes` matching produced.
+    ///   - passcode: PIN when the holder key is PIN-protected, otherwise nil (biometrics).
+    /// - Returns: The transfer-ready response body.
+    /// - Throws: `WalletAPIError.verifyTokenFail` when token verification fails,
+    ///   `WalletAPIError.verifyParameterFail` when the selection is empty,
+    ///   `OID4VCManagerError.invalidSelectedCredentials` when it does not belong to the request, an
+    ///   entry drops claims the request asked for, or a code names more than one claim of its
+    ///   credential — the last is raised here rather than by `matchCredentials`, since it is what
+    ///   the code has to resolve to that is unclear, not what it matched. The other
+    ///   `OID4VCManagerError`s (065xx) follow when a credential, holder key or response encryption
+    ///   key is missing or the format is unsupported.
+    public func createVpToken(hWalletToken: String,
+                              authRequest: AuthorizationRequest,
+                              matchedCredentials: [MatchedCredential],
+                              passcode: String?) throws -> Data
+    {
+        try self.walletToken.verifyWalletToken(hWalletToken: hWalletToken,
+                                               purposes: [.PRESENT_VP, .LIST_VC_AND_PRESENT_VP])
+        return try walletService.createVpToken(authRequest: authRequest,
+                                               matchedCredentials: matchedCredentials,
+                                               passcode: passcode)
+    }
+}
+
+//MARK: IProximityService
+extension WalletAPI : IProximityService
+{
+    /// Finds the documents that can answer an ISO/IEC 18013-5 proximity request.
+    ///
+    /// A document is returned when it can fill **at least one** requested element; what it cannot
+    /// fill is listed in `missing`, so the consent screen can show both. Whether a partial answer
+    /// is enough is the reader's business rule, not this SDK's.
+    ///
+    /// - Parameters:
+    ///   - hWalletToken: A token whose purpose is `PRESENT_VP` or `LIST_VC_AND_PRESENT_VP`.
+    ///   - deviceRequest: The `DeviceRequest` CBOR, as the transport SDK decrypted it.
+    /// - Returns: One element per (request, document) pair that can answer something, ordered by
+    ///   request index and then credential id.
+    /// - Throws: `noMatchedMdocDocuments` when no request has a candidate.
+    public func matchMdocRequest(hWalletToken: String,
+                                 deviceRequest: Data) throws -> [MdocRequestedDocument]
+    {
+        try self.walletToken.verifyWalletToken(hWalletToken: hWalletToken,
+                                               purposes: [.PRESENT_VP, .LIST_VC_AND_PRESENT_VP])
+        return try walletService.matchMdocRequest(deviceRequest: deviceRequest)
+    }
+
+    /// Builds the `DeviceResponse` for the documents and elements the holder agreed to.
+    ///
+    /// The app expresses consent by editing what `matchMdocRequest` returned: drop a code to
+    /// withhold an element, drop an element of the array to withhold a document. A document may
+    /// also carry elements the reader did not request — append codes from its
+    /// `Mdoc.consentItems`; whether to is the holder's call and is not judged here.
+    /// A code the document does not hold, or one marked `isAmbiguous`, is rejected. Refusing
+    /// everything is expressed by **not calling this** and letting the transport SDK end the
+    /// session; an empty `selected` is rejected.
+    ///
+    /// - Parameters:
+    ///   - deviceRequest: The same request bytes, matched again here rather than trusted.
+    ///   - sessionTranscript: The transcript from the transport SDK, used **as received**: either
+    ///     `SessionTranscriptBytes` (`#6.24(bstr .cbor SessionTranscript)`, what the transport SDK
+    ///     hands on) or the bare `SessionTranscript` array. Neither is re-encoded.
+    ///   - selected: The edited result of `matchMdocRequest`.
+    ///   - passcode: The holder key's PIN, or nil on the biometric path. Asked once for the call.
+    /// - Returns: The plaintext `DeviceResponse` and how each document was authenticated. The
+    ///   transport SDK encrypts it before sending.
+    public func createDeviceResponse(hWalletToken: String,
+                                     deviceRequest: Data,
+                                     sessionTranscript: Data,
+                                     selected: [MdocRequestedDocument],
+                                     passcode: String? = nil) throws -> MdocDeviceResponse
+    {
+        try self.walletToken.verifyWalletToken(hWalletToken: hWalletToken,
+                                               purposes: [.PRESENT_VP, .LIST_VC_AND_PRESENT_VP])
+        return try walletService.createDeviceResponse(deviceRequest: deviceRequest,
+                                                      sessionTranscript: sessionTranscript,
+                                                      selected: selected,
+                                                      passcode: passcode)
     }
 }
 
