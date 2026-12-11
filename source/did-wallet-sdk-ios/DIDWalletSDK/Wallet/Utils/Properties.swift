@@ -18,14 +18,15 @@ import Foundation
 
 public class Properties {
     
+    static let defaults = UserDefaults(suiteName: "properties") ?? .standard
+    
     public static func getWalletId() -> String? {
         
-        let result: String? = UserDefaults.standard.string(forKey: "walletId")
+        let result: String? = defaults.string(forKey: "walletId")
         return result
     }
     
     public static func setWalletId(id: String) {
-        UserDefaults.standard.setValue(id, forKey: "walletId")
-        UserDefaults.standard.synchronize()
+        defaults.setValue(id, forKey: "walletId")
     }
 }

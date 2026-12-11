@@ -15,8 +15,9 @@
  */
 
 import Foundation
+import os
 
-public enum WalletLogLevel: String {
+public enum WalletLogLevel: String, Sendable {
     case verbose = "VERBOSE"
     case debug = "DEBUG"
     case info = "INFO"
@@ -24,56 +25,70 @@ public enum WalletLogLevel: String {
     case error = "ERROR"
 }
 
-public class WalletLogger {
-    
-    public static let shared = WalletLogger()
-    
-    private var logLevel: WalletLogLevel = .debug
-    private var onOff: Bool = false
-    
-    private init() {}
-    
-    public func setEnable(_ onOff: Bool) {
-        self.onOff = onOff
+public enum WalletLogger {
+
+    /// The logger's configuration.
+    ///
+    /// Every log call reads it from whatever thread the caller is on, while `setEnable` and
+    /// `setLogLevel` may be called at any time, so the state is held behind a lock instead of being
+    /// free-floating mutable statics. An uncontended lock costs far less than the string
+    /// interpolation each log call already performs.
+    private struct Config {
+        var logLevel: WalletLogLevel = .debug
+        var onOff: Bool = false
+    }
+
+    private static let config = OSAllocatedUnfairLock(initialState: Config())
+
+    // MARK: - Config
+
+    public static func setEnable(_ onOff: Bool) {
+        config.withLock { $0.onOff = onOff }
+    }
+
+    public static func setLogLevel(_ level: WalletLogLevel) {
+        config.withLock { $0.logLevel = level }
     }
     
-    public func setLogLevel(_ level: WalletLogLevel) {
-        self.logLevel = level
-    }
+    // MARK: - Log Methods
     
-    // Log methods
-    public func debug(_ message: String, function: String = #function) {
+    public static func debug(_ message: String, function: String = #function) {
         log(message, level: .debug, function: function)
     }
     
-    public func info(_ message: String, function: String = #function) {
+    public static func info(_ message: String, function: String = #function) {
         log(message, level: .info, function: function)
     }
     
-    public func warning(_ message: String, function: String = #function) {
+    public static func warning(_ message: String, function: String = #function) {
         log(message, level: .warning, function: function)
     }
     
-    public func verbose(_ message: String, function: String = #function) {
+    public static func verbose(_ message: String, function: String = #function) {
         log(message, level: .verbose, function: function)
     }
     
-    public func error(_ message: String, function: String = #function) {
+    public static func error(_ message: String, function: String = #function) {
         log(message, level: .error, function: function)
     }
     
+    // MARK: - Private
     
-    // Private log function
-    private func log(_ message: String, level: WalletLogLevel, function: String) {
-        if self.onOff == false { return }
-        guard shouldLog(level: level) else { return }
+    private static func log(_ message: String, level: WalletLogLevel, function: String) {
+        // Read both values under one lock so the decision is made against a single consistent
+        // configuration.
+        let current = config.withLock { $0 }
+        guard current.onOff else { return }
+        guard shouldLog(level: level, minimum: current.logLevel) else { return }
         print("▶️[\(level.rawValue)]◀️ \(function): \(message)")
     }
-    
-    private func shouldLog(level: WalletLogLevel) -> Bool {
+
+    private static func shouldLog(level: WalletLogLevel, minimum: WalletLogLevel) -> Bool {
         let levels: [WalletLogLevel] = [.verbose, .debug, .info, .warning, .error]
-        guard let currentIndex = levels.firstIndex(of: logLevel) else { return false }
-        guard let levelIndex = levels.firstIndex(of: level) else { return false }
+        guard let currentIndex = levels.firstIndex(of: minimum),
+              let levelIndex = levels.firstIndex(of: level) else {
+            return false
+        }
         return levelIndex >= currentIndex
     }
 }

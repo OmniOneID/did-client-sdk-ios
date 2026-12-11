@@ -20,11 +20,13 @@ iOS WalletAPIError
 
 - Topic: WalletAPIError
 - Author: Dongjun Park
-- Date: 2024-10-18
-- Version: v1.0.0
+- Date: 2026-09-22
+- Version: v2.0.3
 
 | Version | Date       | Changes                  |
 | --------| ---------- | ------------------------ |
+| v2.0.3  | 2026-09-22 | Add notPersonalized (05046) |
+| v2.0.2  | 2026-08-06 | Fixed VP error code prefix |
 | v2.0.1  | 2025-10-01 | Add lock-related error   |
 | v1.0.0  | 2024-10-18 | Initial version          |
 
@@ -83,7 +85,7 @@ public struct WalletSDKError: Error {
 |--------------|--------------------------------------|-----------------------------------|------------------------------------|
 | MSDKWLT05000 | Unknown error                        | Unknown error                     | Investigate the cause of the error |
 | MSDKWLT05001 | General failure                      | General failure                   | Check for failure details          |
-| MSDKWLT05002 | Failed to verify parameter           | Parameter verification failed     | Verify and correct parameters      |
+| MSDKWLT05002 | Failed to verify parameter: {detail error} | Parameter verification failed | Verify and correct parameters      |
 | MSDKWLT05003 | Failed to serialize                  | Serialization process failed      | Check serialization process        |
 | MSDKWLT05004 | Failed to deserialize                | Deserialization process failed    | Check deserialization process      |
 | MSDKWLT05005 | Failed to create proof               | Proof creation failed             | Check proof creation logic         |
@@ -131,6 +133,7 @@ public struct WalletSDKError: Error {
 | MSDKWLT05043 | Failed to save keychain              | Keychain saving failed            | Ensure proper keychain saving process |
 | MSDKWLT05044 | Incorrect passcode                   | Passcode entered is incorrect     | Verify and re-enter the correct passcode |
 | MSDKWLT05045 | Wallet ID not found                  | Specified wallet ID not found     | Check wallet ID                  |
+| MSDKWLT05046 | Wallet has not been personalized     | Local wallet token requested before the wallet was personalized online | Personalize the wallet online (`bindUser`) first |
 
 <br>
 
@@ -155,4 +158,4 @@ public struct WalletSDKError: Error {
 ## 8. VP
 | Error Code   | Error Message                        | Description                       | Action Required                   |
 |--------------|--------------------------------------|-----------------------------------|-----------------------------------|
-| MSDKWLS05070 | Failed to submit credential                 | submit credential fail            | Check credential submit process   |
+| MSDKWLT05070 | Failed to submit credential          | submit credential fail            | Check credential submit process   |

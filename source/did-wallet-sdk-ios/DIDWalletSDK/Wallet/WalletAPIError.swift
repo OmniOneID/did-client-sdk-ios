@@ -68,6 +68,7 @@ enum WalletAPIError: WalletAPIErrorProtocol {
     case saveKeychainFail
     case incorrectPasscode
     case notFoundWalletId
+    case notPersonalized
     
     // DID
     case userRegistrationFail
@@ -117,11 +118,11 @@ enum WalletAPIError: WalletAPIErrorProtocol {
             
             // DB
         case .insertQueryFail:
-            return ("05030", "Failed to excute insert query")
+            return ("05030", "Failed to execute insert query")
         case .selectQueryFail:
-            return ("05031", "Failed to excute select query")
+            return ("05031", "Failed to execute select query")
         case .deleteQueryFail:
-            return ("05032", "Failed to excute delete query")
+            return ("05032", "Failed to execute delete query")
             
             // Wallet
         case .createWalletFail:
@@ -136,6 +137,8 @@ enum WalletAPIError: WalletAPIErrorProtocol {
             return ("05044", "Incorrect passcode")
         case .notFoundWalletId:
             return ("05045", "Wallet ID not found")
+        case .notPersonalized:
+            return ("05046", "Wallet has not been personalized")
             
             // DID
         case .userRegistrationFail:

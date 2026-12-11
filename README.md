@@ -34,10 +34,10 @@ did-client-sdk-ios
 │       │   ├── Utility.md
 │       │   ├── UtilityError.md
 │       │   ├── Utility_ko.md
-│       │   ├── Wallet.md
-│       │   ├── WalletError.md
-│       │   ├── Wallet_ko.md
+│       │   ├── WalletAPI.md
+│       │   ├── WalletAPI_ko.md
 │       │   ├── WalletCoreError.md
+│       │   ├── WalletError.md
 │       │   ├── ZKP_DataModel.md
 │       │   └── ZKP_DataModel_ko.md
 │       └── private
@@ -45,6 +45,8 @@ did-client-sdk-ios
 │           ├── DIDManager_ko.md
 │           ├── KeyManager.md
 │           ├── KeyManager_ko.md
+│           ├── OID4VCManager.md
+│           ├── OID4VCManager_ko.md
 │           ├── SecureEncryptor.md
 │           ├── SecureEncryptor_ko.md
 │           ├── VCManager.md
@@ -56,11 +58,16 @@ did-client-sdk-ios
     │   ├── DIDWalletSDK.xcodeproj
     │   ├── README.md
     │   ├── README_ko.md
+    │   ├── build_bigint_xcframework.sh
     │   └── build_xcframework.sh
     └── release
         ├── did-wallet-sdk-ios-2.0.0
         │   └── DIDWalletSDK.xcframework
-        └── did-wallet-sdk-ios-2.0.1
+        ├── did-wallet-sdk-ios-2.0.1
+        │   └── DIDWalletSDK.xcframework
+        ├── did-wallet-sdk-ios-2.0.2
+        │   └── DIDWalletSDK.xcframework
+        └── did-wallet-sdk-ios-3.0.0
             └── DIDWalletSDK.xcframework
 ```
 
@@ -85,9 +92,9 @@ did-client-sdk-ios
 |------------------|-----------------------------|
 | OS               | iOS                         |
 | Language         | Swift 5.8                   |
-| IDE              | Xcode 26.0.1                |
-| Compatibility    | iOS 15.0 and higher         |
-| Test Environment | iPhone 15 (17.5) Simulator  |
+| IDE              | Xcode 27.2                  |
+| Compatibility    | iOS 17.0 and higher         |
+| Test Environment | iPhone 17 (26.5) Simulator  |
 
 ## Libraries
 

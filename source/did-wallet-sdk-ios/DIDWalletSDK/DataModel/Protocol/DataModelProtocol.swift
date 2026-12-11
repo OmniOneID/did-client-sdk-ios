@@ -1,5 +1,5 @@
 /*
- * Copyright 2024-2025 OmniOne.
+ * Copyright 2024-2026 OmniOne.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,6 @@
  */
 
 import Foundation
-
-#if SWIFT_PACKAGE
-    import RNJSON
-#endif
 
 struct AnyCodingKey: CodingKey {
     
@@ -36,13 +32,19 @@ struct AnyCodingKey: CodingKey {
     }
 }
 
-public protocol OrderedJson {}
+protocol OrderedJson {}
 public protocol FromSnake {}
 
 //MARK: - Jsonable
 /// Model to Json, and vice versa
-public protocol Jsonable : Codable
+///
+/// `Sendable` is part of the contract: these models are values the SDK hands across concurrency
+/// domains, and a public type's `Sendable` status is not inferred outside its module — the library
+/// has to state it. Conforming types must therefore be value types whose stored properties are
+/// themselves Sendable.
+public protocol Jsonable : Codable, Sendable
 {
+    init(fromMultibase encoded: String) throws
     init(from jsonData: Data) throws
     init(from jsonString: String) throws
     func toJsonData(isPretty: Bool) throws -> Data
@@ -51,6 +53,13 @@ public protocol Jsonable : Codable
 
 public extension Jsonable
 {
+    init(fromMultibase encoded: String) throws
+    {
+        let decoded = try MultibaseUtils.decode(encoded: encoded)
+        
+        try self.init(from: decoded)
+    }
+    
     init(from jsonData: Data) throws {
         do
         {
@@ -161,6 +170,12 @@ public protocol ProofsContainer : Jsonable
     var proofs : [Proof]? { get set }
 }
 
+public protocol VPProofsContainer : Jsonable
+{
+    var proof  : VPProof? { get set }
+    var proofs : [VPProof]? { get set }
+}
+
 /// Convertible to AlgorithmType protocol
 public protocol ConvertibleToAlgorithmType : RawRepresentable where RawValue == String
 {
@@ -203,7 +218,6 @@ extension ConvertibleFromAlgorithmType
         return Self.init(rawValue: rawString)!
     }
 }
-
 
 //MARK: Misc
 let emptyString : String = ""

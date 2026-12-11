@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 OmniOne.
+ * Copyright 2024-2025 OmniOne.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,8 +16,6 @@
 
 import Foundation
 import CryptoKit
-@_implementationOnly import OpenSSLWrapper
-
 
 struct Secp256R1Manager : SignableProtocol
 {
@@ -79,16 +77,17 @@ struct Secp256R1Manager : SignableProtocol
             throw E.createSignature(detail: error).getError()
         }
         
-        let derivedPublicKey = try signingKey.derivePublicKeyData()
-        
-        guard let signature = OpenSSLWrapper.toCompactRepresentation(fromX962Signature: signed.derRepresentation,
-                                                                     digest: digest,
-                                                                     publicKey: derivedPublicKey)
-        else
+        do
         {
-            throw E.failToConvertCompactRepresentation.getError()
+            let signature = try P256V.convertToCompactRepresentation(x962Signature: signed.derRepresentation,
+                                                                     digest: digest,
+                                                                     uncompressedPublicKey: signingKey.publicKey.x963Representation)
+            return signature
         }
-        return signature
+        catch
+        {
+            throw E.failToConvertCompactRepresentation(detail: error).getError()
+        }
     }
     
     func verify(publicKey : Data, digest : Data, signature : Data) throws -> Bool
@@ -113,9 +112,9 @@ struct Secp256R1Manager : SignableProtocol
         
         do
         {
-            return try OpenSSLWrapper.verify(signature, 
-                                             digest: digest,
-                                             publicKey: publicKey)
+            return try P256V.verify(signature: signature,
+                                    digest: digest,
+                                    compressedPublicKey: publicKey)
         }
         catch
         {
@@ -146,12 +145,39 @@ struct Secp256R1Manager : SignableProtocol
     
 }
 
+extension Secp256R1Manager
+{
+    static func verifyRawRepresentation(
+        signature: Data,
+        message: Data,
+        publicKey: Data
+    ) throws -> Bool
+    {
+        let pubKey : P256.Signing.PublicKey = try .init(compressedRepresentation: publicKey)
+        
+        do
+        {
+            let sign = try P256.Signing.ECDSASignature(rawRepresentation: signature)
+            
+            let isValid = pubKey.isValidSignature(sign, for: message)
+            
+            return isValid
+        }
+        catch
+        {
+            throw SignableError.verifySignatureFailed(detail: error).getError()
+        }
+    }
+}
+
+
 //https://developer.apple.com/forums/thread/696715
 fileprivate struct Digest256 : Digest
 {
     let bytes: (UInt64, UInt64, UInt64, UInt64)
     
-    public static var byteCount: Int = 32
+    /// Fixed by the curve — P-256 digests are 32 bytes — so it is a constant, not settable state.
+    public static let byteCount: Int = 32
     
     public func withUnsafeBytes<R>(_ body: (UnsafeRawBufferPointer) throws -> R) rethrows -> R 
     {
