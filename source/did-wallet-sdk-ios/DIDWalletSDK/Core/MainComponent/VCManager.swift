@@ -1,5 +1,5 @@
 /*
- * Copyright 2024-2025 OmniOne.
+ * Copyright 2024-2026 OmniOne.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -92,7 +92,11 @@ struct VCManager {
     ///   - claimInfos: VC information to use for creating VP
     ///   - presentationInfo: Meta information to use for VP creation
     /// - Returns: VP object
-    func makePresentation(claimInfos: [ClaimInfo], presentationInfo: PresentationInfo) throws -> VerifiablePresentation {
+    func makePresentation(
+        claimInfos: [ClaimInfo],
+        presentationInfo: PresentationInfo
+    ) throws -> VerifiablePresentation
+    {
         if claimInfos.isEmpty {
             throw C.invalidParameter(code: .vcManager, name: "claimInfos").getError()
         }
@@ -104,20 +108,36 @@ struct VCManager {
         var credentialsToPresent: [VerifiableCredential] = .init()
         
         for credential in credentials {
-            let claimCodes = claimInfos.filter({ $0.credentialId == credential.id }).first!.claimCodes
             
+            let claimCodes = claimInfos.filter({ $0.credentialId == credential.id }).first!.claimCodes
+
+            let codesInCredential = Set(credential.credentialSubject.claims.map({ $0.code }))
+
+            // Full disclosure: either no claim codes specified (empty), or the requested codes
+            // cover every claim in the VC. Both mean "nothing to hide", so present the whole VC
+            // with its original proofValue intact (no per-claim proofValueList).
+            if claimCodes.isEmpty || Set(claimCodes) == codesInCredential
+            {
+                var tempCredential = credential
+                var tempProof = credential.proof
+                tempProof.proofValueList = nil
+
+                tempCredential.proof = tempProof
+
+                credentialsToPresent.append(tempCredential)
+                continue
+            }
+
             if Set(claimCodes).count != claimCodes.count {
                 throw C.duplicateParameter(code: .vcManager, name: "claimInfos.claimCodes").getError()
             }
-            
+
             var index: Int = -1
             var tempCredential = credential
             var tempProof = credential.proof
             tempProof.proofValue = nil
             tempProof.proofValueList = .init()
-            
-            let codesInCredential = Set(credential.credentialSubject.claims.map({ $0.code }))
-            
+
             let reaminingCodes = Set(claimCodes).subtracting(codesInCredential)
             
             if !reaminingCodes.isEmpty {
@@ -144,7 +164,11 @@ struct VCManager {
             credentialsToPresent.append(tempCredential)
         }
         
-        return VerifiablePresentation(holder: presentationInfo.holder, validFrom: presentationInfo.validFrom, validUntil: presentationInfo.validUntil, verifierNonce: presentationInfo.verifierNonce, verifiableCredential: credentialsToPresent)
+        return VerifiablePresentation(holder: presentationInfo.holder,
+                                      validFrom: presentationInfo.validFrom,
+                                      validUntil: presentationInfo.validUntil,
+                                      verifierNonce: presentationInfo.verifierNonce,
+                                      verifiableCredential: credentialsToPresent)
     }
     
 }

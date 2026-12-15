@@ -20,11 +20,12 @@ iOS WalletCoreError
 
 - Topic: WalletCoreError
 - Author: JooHyun Park
-- Date: 2025-09-09
-- Version: v1.0.2
+- Date: 2026-09-22
+- Version: v3.0.0
 
 | Version          | Date       | Changes                  |
 | ---------------- | ---------- | ------------------------ |
+| v3.0.0           | 2026-09-22 | Add OID4VCManager error, mdoc / proximity and key agreement errors |
 | v1.0.2           | 2025-09-09 | Fixed DID-related error  |
 | v1.0.1           | 2025-04-28 | Add ZKP Error            |
 | v1.0.0           | 2024-08-28 | Initial version          |
@@ -40,7 +41,7 @@ iOS WalletCoreError
     - [2.1. Generate Key(001xx)](#21-generate-key001xx)
     - [2.2. Pin(002xx)](#22-pin002xx)
     - [2.3. Biometrics(003xx)](#23-biometrics003xx)
-    - [2.4. Get KeyInfo(004xx)](#24-get-keyInfo004xx)
+    - [2.4. Get KeyInfo(004xx)](#24-get-keyinfo004xx)
     - [2.5. ETC.(009xx)](#25-etc009xx)
   - [3. DIDManager](#3-didmanager)
     - [3.1. Generate random(011xx)](#31-generate-random011xx)
@@ -49,26 +50,34 @@ iOS WalletCoreError
     - [3.4. DID Document(014xx)](#34-did-document014xx)
   - [4. VCManager](#4-vcmanager)
   - [5. ZKPManager](#5-zkpmanager)
-    - [5.1. ZKPCommon(041xx)](#51-zkpcommon)
-    - [5.2. MasterSecret(042xx)](#52-mastersecret)
-    - [5.3. IssueCredential(043xx)](#53-issuecredential)
-    - [5.4. GetCredential(044xx)](#54-getcredential)
-    - [5.5. SearchCredentials(045xx)](#55-searchcredential)
-    - [5.6. Proof(046xx)](#56-proof)
-  - [6. StorageManager](#6-storagemanager)
-    - [6.1. Save(101xx)](#61-save101xx)
-    - [6.2. Update(102xx)](#62-update102xx)
-    - [6.3. Remove(103xx)](#63-remove103xx)
-    - [6.4. Find(104xx)](#64-find104xx)
-    - [6.5. Item type(105xx)](#65-item-type105xx)
-    - [6.6. ETC.(109xx)](#66-etc109xx)
-  - [7. Signable](#7-signable)
-    - [7.1. KeyPair(111xx)](#71-keypair111xx)
-    - [7.2. Signature(112xx)](#72-signature112xx)
-  - [8. SecureEnclave](#8-secureenclave)
-    - [8.1. KeyPair(121xx)](#81-keypair121xx)
-    - [8.2. Signature(122xx)](#82-signature122xx)
-    - [8.3. Encryption(123xx)](#83-encryption123xx)
+    - [5.1. ZKPCommon(041xx)](#51-zkpcommon041xx)
+    - [5.2. MasterSecret(042xx)](#52-mastersecret042xx)
+    - [5.3. IssueCredential(043xx)](#53-issuecredential043xx)
+    - [5.4. GetCredential(044xx)](#54-getcredential044xx)
+    - [5.5. SearchCredentials(045xx)](#55-searchcredentials045xx)
+    - [5.6. Proof(046xx)](#56-proof046xx)
+  - [6. OID4VCManager](#6-oid4vcmanager)
+    - [6.1. Common(061xx)](#61-common061xx)
+    - [6.2. JWE(062xx)](#62-jwe062xx)
+    - [6.3. OID4VCI(063xx)](#63-oid4vci063xx)
+    - [6.4. Verify(064xx)](#64-verify064xx)
+    - [6.5. OID4VP(065xx)](#65-oid4vp065xx)
+    - [6.6. Proximity(066xx)](#66-proximity066xx)
+  - [7. StorageManager](#7-storagemanager)
+    - [7.1. Save(101xx)](#71-save101xx)
+    - [7.2. Update(102xx)](#72-update102xx)
+    - [7.3. Remove(103xx)](#73-remove103xx)
+    - [7.4. Find(104xx)](#74-find104xx)
+    - [7.5. Item type(105xx)](#75-item-type105xx)
+    - [7.6. ETC.(109xx)](#76-etc109xx)
+  - [8. Signable](#8-signable)
+    - [8.1. KeyPair(111xx)](#81-keypair111xx)
+    - [8.2. Signature(112xx)](#82-signature112xx)
+  - [9. SecureEnclave](#9-secureenclave)
+    - [9.1. KeyPair(121xx)](#91-keypair121xx)
+    - [9.2. Signature(122xx)](#92-signature122xx)
+    - [9.3. Encryption(123xx)](#93-encryption123xx)
+    - [9.4. Key agreement(124xx)](#94-key-agreement124xx)
 
 # Model
 ## WalletCoreError
@@ -176,10 +185,10 @@ public struct WalletCoreError: Error {
 
 | Error Code   | Error Message                                   | Description | Action Required                                                                                   |
 |--------------|-------------------------------------------------|-------------|--------------------------------------------------------------------------------------------------|
-| MSDKWLT01300 | Duplicate key id exists in verification method  | -           | Check key id to add in verification method. Do not add duplicate key id                          |
-| MSDKWLT01301 | Not found key id in verification method         | -           | Check key id to remove in verification method. It must remove key id that exist in verification method |
-| MSDKWLT01302 | Duplicate service id exists in service          | -           | Check service id to add in service. Do not add duplicate service id                              |
-| MSDKWLT01303 | Not found service id in service                 | -           | Check service id to remove in service. It must remove service id that exist in service           |
+| MSDKWLT01300 | Duplicate key ID exists in verification method  | -           | Check key ID to add in verification method. Do not add duplicate key ID                          |
+| MSDKWLT01301 | Not found key ID in verification method         | -           | Check key ID to remove in verification method. It must remove key ID that exist in verification method |
+| MSDKWLT01302 | Duplicate service ID exists in service          | -           | Check service ID to add in service. Do not add duplicate service ID                              |
+| MSDKWLT01303 | Not found service ID in service                 | -           | Check service ID to remove in service. It must remove service ID that exist in service           |
 
 <br>
 
@@ -266,9 +275,96 @@ public struct WalletCoreError: Error {
 
 <br>
 
-## 6. StorageManager
+## 6. OID4VCManager
 
-### 6.1. Save(101xx)
+Errors raised by the OpenID4VCI (issuance), OpenID4VP (presentation) and ISO/IEC 18013-5 proximity
+layer. They surface through `requestIssueOID4VC`, `matchCredentials`, `createVpToken`,
+`matchMdocRequest` and `createDeviceResponse`.
+
+### 6.1. Common(061xx)
+
+| Error Code   | Error Message                        | Description                       | Action Required                       |
+|--------------|--------------------------------------|-----------------------------------|---------------------------------------|
+| MSDKWLT06100 | Unsupported in : {id}                | The requested credential configuration id is not offered by the issuer | Use an id listed in the issuer metadata |
+| MSDKWLT06101 | Unsupported format : {format}        | The credential format is not one the SDK can issue, store or present   | Use a supported format                  |
+| MSDKWLT06102 | Invalid JWS : {detail}               | A JWS could not be decoded, or its payload could not be read           | Depend on detail error cases            |
+| MSDKWLT06103 | Invalid mdoc : {detail}              | An `IssuerSigned` could not be decoded, or its MSO uses a digest algorithm the SDK does not implement | Depend on detail error cases |
+
+<br>
+
+### 6.2. JWE(062xx)
+
+| Error Code   | Error Message                        | Description                       | Action Required                       |
+|--------------|--------------------------------------|-----------------------------------|---------------------------------------|
+| MSDKWLT06210 | Invalid JWE                          | The token is not a well-formed compact JWE | Check the token is complete and not truncated |
+| MSDKWLT06211 | Unsupported algorithm for JWE        | `alg` is not `ECDH-ES`, or the token carries an encrypted key (key wrapping) | Use direct ECDH-ES |
+| MSDKWLT06212 | Unsupported JWE key                  | The ephemeral or recipient key is not an EC P-256 key | Use a P-256 key                |
+| MSDKWLT06213 | invalid SealedBox                    | Ciphertext, IV and tag could not be assembled into a sealed box | Check the token is not truncated |
+| MSDKWLT06214 | Authentication failed                | The AEAD tag did not verify — wrong key or tampered ciphertext | Check the recipient key         |
+| MSDKWLT06215 | Failed to encrypt                    | Content encryption failed         | -                                     |
+| MSDKWLT06216 | Key derivation failed                | ECDH-ES key agreement or the Concat KDF step failed | Check the recipient public key |
+| MSDKWLT06217 | Invalid KDF input                    | The key-derivation inputs are malformed | -                                 |
+
+<br>
+
+### 6.3. OID4VCI(063xx)
+
+| Error Code   | Error Message                        | Description                       | Action Required                       |
+|--------------|--------------------------------------|-----------------------------------|---------------------------------------|
+| MSDKWLT06300 | Invalid credential response          | The issuer's credential response is missing or malformed | Check the issuer response      |
+
+<br>
+
+### 6.4. Verify(064xx)
+
+| Error Code   | Error Message                             | Description                       | Action Required                       |
+|--------------|-------------------------------------------|-----------------------------------|---------------------------------------|
+| MSDKWLT06400 | Not found kid for verify                  | The JWS header carries no `kid` to resolve a verification key | -                 |
+| MSDKWLT06401 | Failed to verify signature                | The signature did not verify with the resolved key | Check the signer's key           |
+| MSDKWLT06402 | No 'jwk' in the JWS header to verify with | Verification was asked to use the embedded key, but the header carries none | Pass the verification key explicitly |
+| MSDKWLT06403 | Element {elementIdentifier} does not match its digest in the MSO | An issuer-signed item's bytes do not hash to the digest the MSO carries for it | Check the issuer's document |
+| MSDKWLT06404 | The mdoc is outside its validity period   | The issuance moment is before `validFrom` or after `validUntil` of the MSO | Check the issuer's document |
+| MSDKWLT06405 | The mdoc is bound to a key this wallet does not hold | The MSO's device key is not the holder key the credential was requested with | Check the issuer's document |
+
+<br>
+
+### 6.5. OID4VP(065xx)
+
+| Error Code   | Error Message                                     | Description                       | Action Required                       |
+|--------------|---------------------------------------------------|-----------------------------------|---------------------------------------|
+| MSDKWLT06500 | Presentation for format {format} is not supported  | No presenter is registered for the credential format the query asks for | Use a credential of a supported format |
+| MSDKWLT06501 | Invalid DCQL query: {detail}                       | The verifier's `dcql_query` is malformed or self-inconsistent | Check the verifier's request  |
+| MSDKWLT06502 | No credentials matched the request                 | No stored credential satisfies the query | Issue a credential that satisfies it |
+| MSDKWLT06503 | Required credential_sets not satisfied: {detail}   | A required `credential_sets` option cannot be filled by the matches | Issue the missing credential |
+| MSDKWLT06504 | Matched credential not found                       | A selected credential id is no longer in the wallet | Re-run `matchCredentials`     |
+| MSDKWLT06505 | Holder signing key not found                       | The holder key needed to sign the presentation is missing | Create the holder key   |
+| MSDKWLT06506 | No verifier encryption key found in client_metadata for direct_post.jwt | The request asks for an encrypted response but supplies no key | Check the verifier's `client_metadata` |
+| MSDKWLT06507 | Unsupported response encryption ({detail})         | The verifier asks for a key-agreement or content-encryption algorithm the SDK does not implement | Use `ECDH-ES` with `A128GCM`/`A256GCM` |
+| MSDKWLT06508 | Invalid selected credentials: {detail}             | The selection does not belong to the request, is empty, drops claims the query asked for, or a claim code names more than one claim | Pass back what `matchCredentials` returned, dropping whole entries only |
+| MSDKWLT06509 | Unsupported response_mode : {mode}                 | The request's `response_mode` is neither `direct_post` nor `direct_post.jwt` | Use a POST-based response mode |
+
+<br>
+
+### 6.6. Proximity(066xx)
+
+Raised by `matchMdocRequest` and `createDeviceResponse`.
+
+| Error Code   | Error Message                                               | Description                       | Action Required                       |
+|--------------|-------------------------------------------------------------|-----------------------------------|---------------------------------------|
+| MSDKWLT06600 | No stored document can answer any docRequest                | No stored mdoc can fill even one element of any `docRequest` | Issue a document of the requested type |
+| MSDKWLT06610 | No document was selected                                    | `createDeviceResponse` was called with an empty `selected` | Do not call it when the holder refuses everything |
+| MSDKWLT06611 | Invalid selected mdoc documents: {detail}                   | A selected entry does not belong to the fresh match of the request, or names a code its document cannot disclose (not held, or ambiguous) | Edit what `matchMdocRequest` returned; add elements only with codes from `Mdoc.consentItems`, never assembled |
+| MSDKWLT06612 | A selected document carries no claim code                   | A selected entry has an empty `claimCodes` | Drop the entry instead of emptying its codes |
+| MSDKWLT06613 | The same document is selected twice for the same docRequest | Two selected entries share `docRequestIndex` and `credentialId` | Select each document once per request |
+| MSDKWLT06614 | A selected document names the same claim code twice         | A selected entry repeats a code in `claimCodes` | Keep each code once |
+| MSDKWLT06620 | Invalid DeviceRequest: {detail}                             | The bytes are not a well-formed `DeviceRequest` | Check what the transport SDK handed over |
+| MSDKWLT06621 | Invalid SessionTranscript: {detail}                         | The bytes are neither `SessionTranscriptBytes` nor a `SessionTranscript` array | Pass the transcript as the transport SDK handed it over |
+
+<br>
+
+## 7. StorageManager
+
+### 7.1. Save(101xx)
 
 | Error Code   | Error Message                        | Description                       | Action Required                       |
 |--------------|--------------------------------------|-----------------------------------|---------------------------------------|
@@ -277,7 +373,7 @@ public struct WalletCoreError: Error {
 
 <br>
 
-### 6.2. Update(102xx)
+### 7.2. Update(102xx)
 
 | Error Code   | Error Message                        | Description                       | Action Required                       |
 |--------------|--------------------------------------|-----------------------------------|---------------------------------------|
@@ -285,7 +381,7 @@ public struct WalletCoreError: Error {
 
 <br>
 
-### 6.3. Remove(103xx)
+### 7.3. Remove(103xx)
 
 | Error Code   | Error Message                        | Description                       | Action Required                       |
 |--------------|--------------------------------------|-----------------------------------|---------------------------------------|
@@ -294,7 +390,7 @@ public struct WalletCoreError: Error {
 
 <br>
 
-### 6.4. Find(104xx)
+### 7.4. Find(104xx)
 
 | Error Code   | Error Message                        | Description                       | Action Required                       |
 |--------------|--------------------------------------|-----------------------------------|---------------------------------------|
@@ -304,7 +400,7 @@ public struct WalletCoreError: Error {
 
 <br>
 
-### 6.5. Item type(105xx)
+### 7.5. Item type(105xx)
 
 | Error Code   | Error Message                        | Description                       | Action Required                       |
 |--------------|--------------------------------------|-----------------------------------|---------------------------------------|
@@ -315,7 +411,7 @@ public struct WalletCoreError: Error {
 
 <br>
 
-### 6.6. ETC.(109xx)
+### 7.6. ETC.(109xx)
 
 | Error Code   | Error Message                        | Description                       | Action Required                       |
 |--------------|--------------------------------------|-----------------------------------|---------------------------------------|
@@ -323,9 +419,9 @@ public struct WalletCoreError: Error {
 
 <br>
 
-## 7. Signable
+## 8. Signable
 
-### 7.1. KeyPair(111xx)
+### 8.1. KeyPair(111xx)
 
 | Error Code   | Error Message                        | Description                       | Action Required                   |
 |--------------|--------------------------------------|-----------------------------------|-----------------------------------|
@@ -335,19 +431,19 @@ public struct WalletCoreError: Error {
 
 <br>
 
-### 7.2. Signature(112xx)
+### 8.2. Signature(112xx)
 
 | Error Code   | Error Message                               | Description                       | Action Required                   |
 |--------------|---------------------------------------------|-----------------------------------|-----------------------------------|
-| MSDKWLT11200 | Converting failed to compact representation | -                                 | -                                 |
+| MSDKWLT11200 | Converting failed to compact representation : {detail error} | -                | Depend on detail error cases      |
 | MSDKWLT11201 | Signing failed : {detail error}             | -                                 | Depend on detail error cases      |
 | MSDKWLT11202 | Failed to verify signature : {detail error} | -                                 | Depend on detail error cases      |
 
 <br>
 
-## 8. SecureEnclave
+## 9. SecureEnclave
 
-### 8.1. KeyPair(121xx)
+### 9.1. KeyPair(121xx)
 
 | Error Code   | Error Message                                            | Description                                        | Action Required                   |
 |--------------|----------------------------------------------------------|----------------------------------------------------|-----------------------------------|
@@ -359,7 +455,7 @@ public struct WalletCoreError: Error {
 
   <br>
 
-### 8.2. Signature(122xx)
+### 9.2. Signature(122xx)
 
 | Error Code   | Error Message                   | Description                       | Action Required                   |
 |--------------|---------------------------------|-----------------------------------|-----------------------------------|
@@ -367,11 +463,20 @@ public struct WalletCoreError: Error {
 
   <br>
 
-### 8.3. Encryption(123xx)
+### 9.3. Encryption(123xx)
 
 | Error Code   | Error Message                                 | Description                       | Action Required                   |
 |--------------|-----------------------------------------------|-----------------------------------|-----------------------------------|
 | MSDKWLT12300 | Cannot create encrypted data : {detail error} | Error occurs via Secure Enclave   | Depend on detail error cases      |
 | MSDKWLT12301 | Cannot create decrypted data : {detail error} | Error occurs via Secure Enclave   | Depend on detail error cases      |
+
+  <br>
+
+### 9.4. Key agreement(124xx)
+
+| Error Code   | Error Message                                 | Description                       | Action Required                   |
+|--------------|-----------------------------------------------|-----------------------------------|-----------------------------------|
+| MSDKWLT12400 | The key cannot perform key agreement          | The Secure Enclave key was created without key agreement | Not surfaced through `WalletAPI`: `createDeviceResponse` falls back to `deviceSignature` |
+| MSDKWLT12401 | Key agreement failed : {detail error}         | ECDH with the reader's ephemeral key failed | Depend on detail error cases      |
 
   <br>

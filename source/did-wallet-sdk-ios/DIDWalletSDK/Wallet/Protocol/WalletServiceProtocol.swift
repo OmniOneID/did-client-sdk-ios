@@ -1,6 +1,6 @@
 //
 /*
- * Copyright 2025 OmniOne.
+ * Copyright 2025-2026 OmniOne.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@
 
 import Foundation
 
-protocol IWalletAPI : IWalletService, IDIDKeyService, ICredentialService, IZKPService, ISecurityAuthService
+protocol IWalletAPI : IWalletService, IDIDKeyService, ICredentialService, IZKPService, ISecurityAuthService, IOID4VCService, IOID4VPService, IProximityService
 {}
 
 protocol IWalletService
@@ -31,6 +31,8 @@ protocol IWalletService
                                userId: String) throws -> WalletTokenSeed
     func createNonceForWalletToken(walletTokenData: WalletTokenData,
                                    APIGatewayURL: String) async throws -> String
+    func createLocalWalletToken(purpose: WalletTokenPurposeEnum,
+                                pkgName: String) throws -> String
     func bindUser(hWalletToken: String) throws -> Bool
     func unbindUser(hWalletToken: String) throws -> Bool
     func requestRegisterUser(tasURL: String,
@@ -80,20 +82,20 @@ protocol IDIDKeyService
 
 protocol ICredentialService
 {
-    func requestIssueVc(tasURL: String,
+    func requestIssueVc(url: String,
                         hWalletToken: String,
                         didAuth: DIDAuth,
                         issuerProfile: _RequestIssueProfile,
                         refId: String,
-                        serverToken: String,
+                        serverToken: String?,
                         APIGatewayURL: String) async throws -> (String, _RequestIssueVc?)
     func requestRevokeVc(hWalletToken:String,
-                         tasURL: String,
+                         url: String,
                          authType: VerifyAuthType,
                          vcId: String,
                          issuerNonce: String,
                          txId: String,
-                         serverToken: String,
+                         serverToken: String?,
                          passcode: String?) async throws -> _RequestRevokeVc
     func getAllCredentials(hWalletToken: String) throws -> [VerifiableCredential]?
     func getCredentials(hWalletToken: String,
@@ -101,7 +103,7 @@ protocol ICredentialService
     func deleteCredentials(hWalletToken: String,
                            ids: [String]) throws -> Bool
     func createEncVp(hWalletToken:String,
-                     claimInfos: [ClaimInfo]?,
+                     claimInfos: [ClaimInfo],
                      verifierProfile: _RequestProfile,
                      APIGatewayURL: String,
                      passcode: String?) async throws -> (AccE2e, Data)
@@ -129,7 +131,7 @@ protocol ISecurityAuthService
     func registerLock(hWalletToken: String,
                       passcode: String,
                       isLock: Bool) throws -> Bool
-    func authenticateLock(passcode: String) throws -> Data?
+    func authenticateLock(passcode: String, isChanging: Bool) throws -> Data?
     func isLock() throws -> Bool
     func changePin(id: String,
                    oldPIN: String,
@@ -138,4 +140,50 @@ protocol ISecurityAuthService
                     newPasscode: String) throws
     func authenticatePin(id: String,
                          pin: String) throws
+}
+
+protocol IOID4VCService
+{
+    func requestIssueOID4VC(hWalletToken: String,
+                            metadata: IssuerMetadataResponse,
+                            token : TokenResponse,
+                            passcode: String?,
+                            configurationId: String,
+                            credentialIdentifier: String?,
+                            APIGatewayURL: String) async throws -> String
+    func requestRevokeOID4VC(hWalletToken: String,
+                             metadata: IssuerMetadataResponse,
+                             vcId: String,
+                             passcode: String?) async throws
+
+    func getAllOID4VCs(hWalletToken: String) throws -> [any CredentialItem]
+    func getOID4VCs(hWalletToken: String,
+                    ids: [String]) throws -> [any CredentialItem]
+    func deleteOID4VCs(hWalletToken: String,
+                       ids: [String]) throws
+    var isAnyOID4VCSaved: Bool { get }
+
+}
+
+protocol IOID4VPService
+{
+    func matchCredentials(hWalletToken: String,
+                          authRequest: AuthorizationRequest) throws -> [MatchedCredential]
+
+    func createVpToken(hWalletToken: String,
+                       authRequest: AuthorizationRequest,
+                       matchedCredentials: [MatchedCredential],
+                       passcode: String?) throws -> Data
+}
+
+protocol IProximityService
+{
+    func matchMdocRequest(hWalletToken: String,
+                          deviceRequest: Data) throws -> [MdocRequestedDocument]
+
+    func createDeviceResponse(hWalletToken: String,
+                              deviceRequest: Data,
+                              sessionTranscript: Data,
+                              selected: [MdocRequestedDocument],
+                              passcode: String?) throws -> MdocDeviceResponse
 }

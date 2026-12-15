@@ -15,18 +15,28 @@
  */
 
 import Foundation
+import os
 
 
 class WalletLockManager: WalletLockManagerImpl {
-    
+
+    /// The wallet's lock state.
+    ///
+    /// It is written on unlock/registration and read from wherever the app happens to be, so it is
+    /// kept behind a lock: a stale read here would mean treating a locked wallet as unlocked.
+    private static let lockState = OSAllocatedUnfairLock(initialState: true)
+
     // wallet status
-    internal static var isLock: Bool = true
+    internal static var isLock: Bool {
+        get { lockState.withLock { $0 } }
+        set { lockState.withLock { $0 = newValue } }
+    }
     
     init() {
         
     }
     
-    // true로 설정 했을때
+    // When isLock is set to true
     @discardableResult
     func registerLock(hWalletToken: String, passcode: String, isLock: Bool) throws -> Bool {
         if isLock {
@@ -34,7 +44,7 @@ class WalletLockManager: WalletLockManagerImpl {
             let cek = try CryptoUtils.generateNonce(size: 32)
             let finalEncCek = try KeyChainWrapper.saveKeyChain(cek: cek,
                                                                passcode: passcode)
-            WalletLogger.shared.debug("updateUser result \(try CoreDataManager.shared.updateUser(finalEncKey: MultibaseUtils.encode(type: MultibaseType.base58BTC, data: finalEncCek)))")
+            WalletLogger.debug("updateUser result \(try CoreDataManager.shared.updateUser(finalEncKey: MultibaseUtils.encode(type: MultibaseType.base58BTC, data: finalEncCek)))")
             WalletLockManager.isLock = false
         } else {
             try CoreDataManager.shared.updateUser(finalEncKey: "")
@@ -47,7 +57,7 @@ class WalletLockManager: WalletLockManagerImpl {
     @discardableResult
     func isRegLock() throws -> Bool {
         if let user = try CoreDataManager.shared.selectUser() {
-            WalletLogger.shared.debug("user.finalEncKey: \(user.finalEncKey)")
+            WalletLogger.debug("user.finalEncKey set: \(user.finalEncKey != "")")
             if user.finalEncKey != "" {
                 return true
             }
@@ -55,12 +65,17 @@ class WalletLockManager: WalletLockManagerImpl {
         return false
     }
     @discardableResult
-    func authenticateLock(passcode: String) throws -> Data? {
+    func authenticateLock(passcode: String, isChanging: Bool = false) throws -> Data? {
         let finalEncCek = try MultibaseUtils.decode(encoded: CoreDataManager.shared.selectUser()!.finalEncKey)
         let result = try KeyChainWrapper.matching(passcode: passcode,
                                                   finalEncCek: finalEncCek)
-        
-        WalletLockManager.isLock = (result == nil)
+
+        // When authenticating solely to verify the passcode for a change flow,
+        // do not mutate the wallet's global lock state.
+        if !isChanging {
+            WalletLockManager.isLock = (result == nil)
+        }
+        WalletLogger.debug("authenticateLock success: \(result != nil), isChanging: \(isChanging)")
         return result
     }
     
@@ -76,7 +91,7 @@ class WalletLockManager: WalletLockManagerImpl {
             throw WalletAPIError.newPasscodeEqualsOldPasscode.getError()
         }
         
-        guard let cek = try authenticateLock(passcode: oldPasscode)
+        guard let cek = try authenticateLock(passcode: oldPasscode, isChanging: true)
         else
         {
             throw WalletAPIError.incorrectPasscode.getError()
@@ -85,6 +100,6 @@ class WalletLockManager: WalletLockManagerImpl {
         let finalEncCek = try KeyChainWrapper.saveKeyChain(cek: cek,
                                                            passcode: newPasscode)
         
-        WalletLogger.shared.debug("updateUser result \(try CoreDataManager.shared.updateUser(finalEncKey: MultibaseUtils.encode(type: MultibaseType.base58BTC, data: finalEncCek)))")
+        WalletLogger.debug("updateUser result \(try CoreDataManager.shared.updateUser(finalEncKey: MultibaseUtils.encode(type: MultibaseType.base58BTC, data: finalEncCek)))")
     }
 }

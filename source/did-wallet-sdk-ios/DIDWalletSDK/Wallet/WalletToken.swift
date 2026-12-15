@@ -38,14 +38,14 @@ class WalletToken: WalletTokenImpl {
         var isPurpose = false
         
         guard let token = try CoreDataManager.shared.selectToken() else {
-            WalletLogger.shared.debug("db verify fail")
+            WalletLogger.debug("db verify fail")
             throw WalletAPIError.selectQueryFail.getError()
         }
         
         if hWalletToken != token.hWalletToken {
-            WalletLogger.shared.debug("hWalletToken fail")
-            WalletLogger.shared.debug("input hWalletToken: \(hWalletToken)")
-            WalletLogger.shared.debug("saved hWalletToken: \(token.hWalletToken)")
+            WalletLogger.debug("hWalletToken fail")
+            WalletLogger.verbose("input hWalletToken: \(hWalletToken)")
+            WalletLogger.verbose("saved hWalletToken: \(token.hWalletToken)")
             throw WalletAPIError.verifyTokenFail.getError()
         }
         
@@ -53,16 +53,16 @@ class WalletToken: WalletTokenImpl {
         
         for purpose in purposes {
             if purpose.value == token.purpose {
-                WalletLogger.shared.debug("verify success")
+                WalletLogger.debug("verify success")
                 isPurpose = true
             } else {
-                //                WalletLogger.shared.debug("input purpose: \(purpose.value)")
-                //                WalletLogger.shared.debug("saved purpose: \(token.purpose)")
+                //                WalletLogger.debug("input purpose: \(purpose.value)")
+                //                WalletLogger.debug("saved purpose: \(token.purpose)")
             }
         }
         
         if !isPurpose {
-            WalletLogger.shared.debug("verify fail")
+            WalletLogger.debug("verify fail")
             throw WalletAPIError.verifyTokenFail.getError()
         }
     }
@@ -87,6 +87,8 @@ class WalletToken: WalletTokenImpl {
         
         let hexNonce = MultibaseUtils.encode(type: MultibaseType.base58BTC, data: nonce)
         let seed = WalletTokenSeed(purpose: purpose, pkgName: pkgName, nonce: hexNonce, validUntil: Date.getUTC0Date(seconds: 0), userId: userId)
+        WalletLogger.debug("wallet token seed created (purpose: \(purpose.value))")
+        WalletLogger.verbose("wallet token seed nonce: \(hexNonce)")
         
         return seed
     }
@@ -118,11 +120,10 @@ class WalletToken: WalletTokenImpl {
         try await self.verifyCertVcRef(roleType: roleType, providerDID: walletTokenData.provider.did, providerURL: walletTokenData.provider.certVcRef, APIGatewayURL: APIGatewayURL)
         
         // get CAS DIDDoc
-        let path = "\(APIGatewayURL)/api-gateway/api/v1/did-doc?did=\(walletTokenData.provider.did)"
-        let _casDidDoc : DIDDocVO = try await CommunicationClient.sendRequest(urlString: path,
-                                                                              httpMethod: .GET)
+        let casDidDoc = try await CommunicationClient.getDIDDocument(hostUrlString: APIGatewayURL,
+                                                                     did: walletTokenData.provider.did)
         
-        let casDidDoc = try DIDDocument(from: try MultibaseUtils.decode(encoded: _casDidDoc.didDoc))
+        WalletLogger.debug("casDidDoc: \(try casDidDoc.toJson(isPretty: true))")
         
         for method in casDidDoc.verificationMethod {
             if method.id == "assert" {
@@ -132,15 +133,16 @@ class WalletToken: WalletTokenImpl {
                 //                walletTokenData.proof.proofValueList = nil
                 let digest = DigestUtils.getDigest(source: try tempWalletTokenData.toJsonData(), digestEnum: .sha256)
                 let result = try self.walletCore.verify(publicKey: pubKey, data: digest, signature: signature)
-                WalletLogger.shared.debug("result: \(result)")
+                WalletLogger.debug("result: \(result)")
                 guard result else {
                     throw WalletAPIError.verifyCertVCFail.getError()
                 }
             }
         }
         
-        WalletLogger.shared.debug("sdk hWalletToken \(hWalletToken)")
-        WalletLogger.shared.debug("walletId: \(Properties.getWalletId() ?? "not found wallet id")")
+        WalletLogger.debug("sdk hWalletToken created")
+        WalletLogger.verbose("sdk hWalletToken: \(hWalletToken)")
+        WalletLogger.debug("walletId: \(Properties.getWalletId() ?? "not found wallet id")")
         
         // verify certVcRef
         let purpose = WalletTokenPurpose(purpose: walletTokenData.seed.purpose)
@@ -154,7 +156,59 @@ class WalletToken: WalletTokenImpl {
                                                   pii: walletTokenData.sha256_pii) {
             return resultNonce
         }
-        WalletLogger.shared.debug("bindUser selectToken fail")
+        WalletLogger.debug("bindUser selectToken fail")
+        throw WalletAPIError.insertQueryFail.getError()
+    }
+    
+    /// Purposes a local wallet token may be issued for.
+    ///
+    /// A local token skips the CAS signature check, so it must open only a proper subset of
+    /// what a CAS-verified token opens: reading credentials and building presentations. The
+    /// purposes left out either unlock a local mutation (DID creation, key or credential
+    /// deletion, personalization, lock setup) or belong to flows that need the CAS anyway.
+    static let localTokenPurposes: [WalletTokenPurposeEnum] = [.LIST_VC, .DETAIL_VC, .PRESENT_VP, .LIST_VC_AND_PRESENT_VP]
+    
+    /// Issues a wallet token without contacting the CAS.
+    ///
+    /// The only state it requires is that this wallet has been personalized online at least
+    /// once (`UserEntity` row). The token is random rather than derived, since the app holds no
+    /// `walletTokenData` to derive it from, so the token itself is returned instead of a nonce.
+    /// Inserting it replaces whatever token is stored, exactly as the online path does.
+    /// - Parameters:
+    ///   - purpose: one of `localTokenPurposes`
+    ///   - pkgName: package name of the calling app
+    /// - Returns: the hWalletToken (64 hex characters)
+    func createLocalWalletToken(purpose: WalletTokenPurposeEnum, pkgName: String) throws -> String {
+        
+        guard !pkgName.isEmpty else {
+            throw WalletAPIError.verifyParameterFail("pkgName").getError()
+        }
+        
+        guard WalletToken.localTokenPurposes.contains(purpose) else {
+            throw WalletAPIError.verifyParameterFail("purpose").getError()
+        }
+        
+        guard let user = try CoreDataManager.shared.selectUser() else {
+            throw WalletAPIError.notPersonalized.getError()
+        }
+        
+        let random = try CryptoUtils.generateNonce(size: 32)
+        // Hex, prefix dropped to match the online token
+        let hWalletToken = String(MultibaseUtils.encode(type: MultibaseType.base16, data: random).dropFirst())
+        
+        WalletLogger.debug("local hWalletToken created (purpose: \(purpose.value))")
+        WalletLogger.verbose("local hWalletToken: \(hWalletToken)")
+        
+        if let walletId = Properties.getWalletId(),
+           try CoreDataManager.shared.insertToken(walletId: walletId,
+                                                  hWalletToken: hWalletToken,
+                                                  purpose: purpose.value,
+                                                  pkgName: pkgName,
+                                                  nonce: "",
+                                                  pii: user.pii) {
+            return hWalletToken
+        }
+        WalletLogger.debug("createLocalWalletToken insertToken fail")
         throw WalletAPIError.insertQueryFail.getError()
     }
     
@@ -178,7 +232,7 @@ class WalletToken: WalletTokenImpl {
         
         // _createNonceForWalletToken
         // get certVC
-        WalletLogger.shared.debug("verifyCertVc(WalletUtil)")
+        WalletLogger.debug("verifyCertVc(WalletUtil)")
         
         var certVc : VerifiableCredential = try await CommunicationClient.sendRequest(urlString: providerURL,
                                                                                       httpMethod: .GET)
@@ -190,14 +244,10 @@ class WalletToken: WalletTokenImpl {
         }
         
         // get CAS DIDDoc
-        let path = "\(APIGatewayURL)/api-gateway/api/v1/did-doc?did=\(certVc.issuer.id)"
-        let _didDoc : DIDDocVO = try await CommunicationClient.sendRequest(urlString: path,
-                                                                           httpMethod: .GET)
+        let didDoc = try await CommunicationClient.getDIDDocument(hostUrlString: APIGatewayURL,
+                                                                  did: certVc.issuer.id)
         
-        
-        let didDoc = try DIDDocument(from: try MultibaseUtils.decode(encoded: _didDoc.didDoc))
-        
-        WalletLogger.shared.debug("didDoc: \(try didDoc.toJson(isPretty: true))")
+        WalletLogger.debug("didDoc: \(try didDoc.toJson(isPretty: true))")
         
         // compare rule
         let schemaUrl = certVc.credentialSchema.id
@@ -215,7 +265,7 @@ class WalletToken: WalletTokenImpl {
                 if "role" == item.caption {
                     for certVcClaim in certVcClaims {
                         if certVcClaim.caption == item.caption {
-                            WalletLogger.shared.debug("rawValue: \(roleType.rawValue)")
+                            WalletLogger.debug("rawValue: \(roleType.rawValue)")
                             if roleType.rawValue == certVcClaim.value {
                                 isExistValue = true
                             }
@@ -238,7 +288,7 @@ class WalletToken: WalletTokenImpl {
                 certVc.proof.proofValueList = nil
                 let digest = DigestUtils.getDigest(source: try certVc.toJsonData(), digestEnum: .sha256)
                 let result = try self.walletCore.verify(publicKey: pubKey, data: digest, signature: signature)
-                WalletLogger.shared.debug("verifyCertVcRef result: \(result)")
+                WalletLogger.debug("verifyCertVcRef result: \(result)")
                 guard result else {
                     throw WalletAPIError.verifyCertVCFail.getError()
                 }

@@ -27,12 +27,62 @@
 		7CA982BD2C85CF0F00EDF367 /* Base in Resources */ = {isa = PBXBuildFile; fileRef = 7CA982BC2C85CF0F00EDF367 /* Base */; };
 		7CAB251D2C74A25F00F18610 /* WalletServiceMock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CAB251C2C74A25F00F18610 /* WalletServiceMock.swift */; };
 		7CB8D83C2BC917370063D094 /* WalletSDKTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB8D83B2BC917370063D094 /* WalletSDKTests.swift */; };
+		AAAA0400000000000000E365 /* WalletTokenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0401000000000000E365 /* WalletTokenTests.swift */; };
 		7CD08CFF2C9BF1EE00FC6EB7 /* DIDWalletSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7CB8D82C2BC917370063D094 /* DIDWalletSDK.framework */; };
 		7CD08D002C9BF1EE00FC6EB7 /* DIDWalletSDK.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 7CB8D82C2BC917370063D094 /* DIDWalletSDK.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		7CDED7FE2C7830CC009CE791 /* WalletTokenMock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CDED7FD2C7830CC009CE791 /* WalletTokenMock.swift */; };
 		7CDED8002C7830ED009CE791 /* WalletCoreMock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CDED7FF2C7830ED009CE791 /* WalletCoreMock.swift */; };
 		7CDED8022C783121009CE791 /* WalletLockManagerMock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CDED8012C783121009CE791 /* WalletLockManagerMock.swift */; };
 		7CDED8062C784EE6009CE791 /* MockData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CDED8052C784EE6009CE791 /* MockData.swift */; };
+		AAAA0004000000000000E365 /* OID4VPTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0003000000000000E365 /* OID4VPTests.swift */; };
+		AAAA0006000000000000E365 /* JWETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0005000000000000E365 /* JWETests.swift */; };
+		AAAA0213000000000000E365 /* CBORVendorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0212000000000000E365 /* CBORVendorTests.swift */; };
+		AAAA0307000000000000E365 /* MdocTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0306000000000000E365 /* MdocTests.swift */; };
+		AAAA0315000000000000E365 /* MdocCredentialAdapterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0314000000000000E365 /* MdocCredentialAdapterTests.swift */; };
+		AAAA0331000000000000E365 /* MdocPresenterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0330000000000000E365 /* MdocPresenterTests.swift */; };
+		AAAA0361000000000000E365 /* SdJwtConsentItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0360000000000000E365 /* SdJwtConsentItemTests.swift */; };
+		AAAA03A3000000000000E365 /* SdJwtStatusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03A2000000000000E365 /* SdJwtStatusTests.swift */; };
+		AAAA0381000000000000E365 /* CredentialFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0380000000000000E365 /* CredentialFormatTests.swift */; };
+		AAAA0371000000000000E365 /* IssuerDidTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0370000000000000E365 /* IssuerDidTests.swift */; };
+		AAAA0333000000000000E365 /* JWKThumbprintTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0332000000000000E365 /* JWKThumbprintTests.swift */; };
+		AAAA03C4000000000000E365 /* MdocProximityRequestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03C3000000000000E365 /* MdocProximityRequestTests.swift */; };
+		AAAA03D4000000000000E365 /* MdocProximityResponseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03D3000000000000E365 /* MdocProximityResponseTests.swift */; };
+		AAAA03B3000000000000E365 /* MdocDeviceAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03B2000000000000E365 /* MdocDeviceAuthTests.swift */; };
+		AAAA0309000000000000E365 /* MdocFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0308000000000000E365 /* MdocFixtures.swift */; };
+		AAAA0011000000000000E365 /* ParsedCredential.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0010000000000000E365 /* ParsedCredential.swift */; };
+		AAAA0013000000000000E365 /* CredentialAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0012000000000000E365 /* CredentialAdapter.swift */; };
+		AAAA0015000000000000E365 /* CredentialAdapterRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0014000000000000E365 /* CredentialAdapterRegistry.swift */; };
+		AAAA0017000000000000E365 /* ClaimMatchingHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0016000000000000E365 /* ClaimMatchingHelper.swift */; };
+		AAAA0019000000000000E365 /* SDJWTCredentialAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0018000000000000E365 /* SDJWTCredentialAdapter.swift */; };
+		AAAA001B000000000000E365 /* VerifiableCredentialAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA001A000000000000E365 /* VerifiableCredentialAdapter.swift */; };
+		AAAA001F000000000000E365 /* OID4VCICredential.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA001E000000000000E365 /* OID4VCICredential.swift */; };
+		AAAA0031000000000000E365 /* KBJWTPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0030000000000000E365 /* KBJWTPayload.swift */; };
+		AAAA0033000000000000E365 /* SDJWTPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0032000000000000E365 /* SDJWTPresenter.swift */; };
+		AAAA0045000000000000E365 /* MatchedCredential.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0044000000000000E365 /* MatchedCredential.swift */; };
+		AAAA0101000000000000E365 /* SDJWTClaimIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0100000000000000E365 /* SDJWTClaimIndex.swift */; };
+		AAAA0303000000000000E365 /* Mdoc.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0302000000000000E365 /* Mdoc.swift */; };
+		AAAA03A1000000000000E365 /* StatusListReference.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03A0000000000000E365 /* StatusListReference.swift */; };
+		AAAA0311000000000000E365 /* MdocClaimIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0310000000000000E365 /* MdocClaimIndex.swift */; };
+		AAAA0321000000000000E365 /* MdocPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0320000000000000E365 /* MdocPresenter.swift */; };
+		AAAA0323000000000000E365 /* JWKThumbprint.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0322000000000000E365 /* JWKThumbprint.swift */; };
+		AAAA03C2000000000000E365 /* MdocProximityRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03C1000000000000E365 /* MdocProximityRequest.swift */; };
+		AAAA03D2000000000000E365 /* MdocProximityResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03D1000000000000E365 /* MdocProximityResponse.swift */; };
+		AAAA03B1000000000000E365 /* MdocDeviceAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03B0000000000000E365 /* MdocDeviceAuth.swift */; };
+		AAAA03E1000000000000E365 /* CredentialRevocationToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03E0000000000000E365 /* CredentialRevocationToken.swift */; };
+		AAAA03E5000000000000E365 /* CredentialProofToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03E4000000000000E365 /* CredentialProofToken.swift */; };
+		AAAA03E7000000000000E365 /* CredentialProofTokenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03E6000000000000E365 /* CredentialProofTokenTests.swift */; };
+		AAAA03E3000000000000E365 /* CredentialRevocationTokenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA03E2000000000000E365 /* CredentialRevocationTokenTests.swift */; };
+		AAAA0313000000000000E365 /* MdocCredentialAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0312000000000000E365 /* MdocCredentialAdapter.swift */; };
+		AAAA0305000000000000E365 /* COSE.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0304000000000000E365 /* COSE.swift */; };
+		AAAA0201000000000000E365 /* CBOR.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0200000000000000E365 /* CBOR.swift */; };
+		AAAA0203000000000000E365 /* CBORDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0202000000000000E365 /* CBORDecoder.swift */; };
+		AAAA0205000000000000E365 /* CBOREncodable.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0204000000000000E365 /* CBOREncodable.swift */; };
+		AAAA0207000000000000E365 /* CBOREncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0206000000000000E365 /* CBOREncoder.swift */; };
+		AAAA0209000000000000E365 /* CBORInputStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0208000000000000E365 /* CBORInputStream.swift */; };
+		AAAA020B000000000000E365 /* CBOROptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA020A000000000000E365 /* CBOROptions.swift */; };
+		AAAA020D000000000000E365 /* CBORUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA020C000000000000E365 /* CBORUtil.swift */; };
+		AAAA020F000000000000E365 /* FixedWidthInteger+Bytes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA020E000000000000E365 /* FixedWidthInteger+Bytes.swift */; };
+		AAAA0051000000000000E365 /* OID4VCIIssuerList.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0050000000000000E365 /* OID4VCIIssuerList.swift */; };
 		C90D3B932DAF90A100292BFD /* Digest+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90D3B922DAF909C00292BFD /* Digest+Extension.swift */; };
 		C90D3BDD2DAFA61400292BFD /* VerifiablePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90D3BD82DAFA61400292BFD /* VerifiablePresentation.swift */; };
 		C90D3BDE2DAFA61400292BFD /* RequestUpdateDidDoc.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90D3BA22DAFA61400292BFD /* RequestUpdateDidDoc.swift */; };
@@ -98,15 +148,44 @@
 		C90D3C1B2DAFA62200292BFD /* PropertyWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90D3C1A2DAFA62200292BFD /* PropertyWrapper.swift */; };
 		C90D3C1E2DAFA64C00292BFD /* DataModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90D3C1C2DAFA64C00292BFD /* DataModelProtocol.swift */; };
 		C90D3C212DAFA66C00292BFD /* DataModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90D3C202DAFA66C00292BFD /* DataModelTests.swift */; };
+		AAAA0351000000000000E365 /* OrderedStringMapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0350000000000000E365 /* OrderedStringMapTests.swift */; };
+		AAAA0353000000000000E365 /* ChallengeOrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0352000000000000E365 /* ChallengeOrderTests.swift */; };
 		C90D3C232DAFAC0800292BFD /* DataModelEnums.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90D3C222DAFAC0800292BFD /* DataModelEnums.swift */; };
-		C90D3C252DAFAF6200292BFD /* OptionSet+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90D3C242DAFAF5500292BFD /* OptionSet+Extension.swift */; };
+		C91A34182F88DC7000F20388 /* DCQLPathProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34152F88DC7000F20388 /* DCQLPathProcessor.swift */; };
+		C91A34192F88DC7000F20388 /* DCQLQueryValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34172F88DC7000F20388 /* DCQLQueryValidator.swift */; };
+		C91A341A2F88DC7000F20388 /* DCQLQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34162F88DC7000F20388 /* DCQLQuery.swift */; };
+		C91A341B2F88DC7000F20388 /* DCQLCredentialMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34142F88DC7000F20388 /* DCQLCredentialMatcher.swift */; };
+		C91A341E2F88DCAC00F20388 /* AnyJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A341D2F88DCAB00F20388 /* AnyJSON.swift */; };
+		C91A34212F88E08A00F20388 /* AuthorizationDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34202F88E08600F20388 /* AuthorizationDetails.swift */; };
+		C91A34232F88E0B500F20388 /* CredentialOfferRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34222F88E0B300F20388 /* CredentialOfferRequest.swift */; };
+		C91A34252F88E0F300F20388 /* CredentialOfferResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34242F88E0EF00F20388 /* CredentialOfferResponse.swift */; };
+		C91A34272F88E17200F20388 /* CredentialRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34262F88E16D00F20388 /* CredentialRequest.swift */; };
+		C91A34292F88E1E300F20388 /* CredentialResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34282F88E1E100F20388 /* CredentialResponse.swift */; };
+		C91A342B2F88E21E00F20388 /* IssuerMetadataResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A342A2F88E21D00F20388 /* IssuerMetadataResponse.swift */; };
+		C91A342E2F88E55E00F20388 /* JSON+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A342D2F88E55500F20388 /* JSON+Extension.swift */; };
+		C91A34312F88E5E900F20388 /* SDJWT.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34302F88E5E800F20388 /* SDJWT.swift */; };
+		C91A34332F88EFE400F20388 /* JWK.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34322F88EFDD00F20388 /* JWK.swift */; };
+		C91A34362F88F84E00F20388 /* TokenRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34352F88F84A00F20388 /* TokenRequest.swift */; };
+		C91A34382F88F88D00F20388 /* TokenResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91A34372F88F88D00F20388 /* TokenResponse.swift */; };
+		C923E88F2FFB8CCE00B3663B /* OID4VCManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C923E88E2FFB8CC900B3663B /* OID4VCManager.swift */; };
 		C95C41482E6562CD00DBD01F /* ResponseTxId.swift in Sources */ = {isa = PBXBuildFile; fileRef = C95C41472E6562C800DBD01F /* ResponseTxId.swift */; };
+		C95C738E2F99E5C30031E365 /* OID4VCITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C95C738D2F99E5C30031E365 /* OID4VCITests.swift */; };
 		C96061D02DDEB42500A67DA3 /* CredDefVO.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96061CF2DDEB41900A67DA3 /* CredDefVO.swift */; };
 		C96061D22DDEB65C00A67DA3 /* CredSchemaVO.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96061D12DDEB65600A67DA3 /* CredSchemaVO.swift */; };
 		C96061D42DDF262000A67DA3 /* CredInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96061D32DDF261B00A67DA3 /* CredInfo.swift */; };
+		C9623BE92F9F290F00641A5E /* JWS.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9623BE82F9F290D00641A5E /* JWS.swift */; };
+		C96BBB752F9B3D03008AB547 /* IssuerJWTMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96BBB742F9B3CEF008AB547 /* IssuerJWTMetadata.swift */; };
+		C96F353F2EBAEDDE007BCE1F /* P256V.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96F353E2EBAEDC3007BCE1F /* P256V.swift */; };
+		C96F35412EBB37BB007BCE1F /* PublicKey+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96F35402EBB37B3007BCE1F /* PublicKey+Extension.swift */; };
 		C9712A5E2C91887400DE37D1 /* CoreData.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C9712A5D2C91887400DE37D1 /* CoreData.framework */; };
 		C97A625D2EC32BC100F3789D /* LICENSE.md in Resources */ = {isa = PBXBuildFile; fileRef = C97A625C2EC32BC100F3789D /* LICENSE.md */; };
 		C97A625F2EC32BCA00F3789D /* LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = C97A625E2EC32BCA00F3789D /* LICENSE.txt */; };
+		AAAA0301000000000000E365 /* UNLICENSE in Resources */ = {isa = PBXBuildFile; fileRef = AAAA0300000000000000E365 /* UNLICENSE */; };
+		C97BAFC02FFDECA30057319A /* CredentialItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = C97BAFBF2FFDEBAB0057319A /* CredentialItem.swift */; };
+		AAAA0341000000000000E365 /* OrderedStringMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0340000000000000E365 /* OrderedStringMap.swift */; };
+		C97CF63F2FADA00200299576 /* AuthorizationRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C97CF63E2FAD9FFF00299576 /* AuthorizationRequest.swift */; };
+		C980BAE83011E1B00032DC08 /* OID4VCManagerError.swift in Sources */ = {isa = PBXBuildFile; fileRef = C980BAE73011E1AA0032DC08 /* OID4VCManagerError.swift */; };
+		C98B32972FEE19D1000B3D29 /* DIDUtility.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98B32962FEE19C9000B3D29 /* DIDUtility.swift */; };
 		C98BAF462E9F77AC00CED7CA /* WalletServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98BAF452E9F77A200CED7CA /* WalletServiceProtocol.swift */; };
 		C98D25E22DB09DF700B2E84D /* SecureEncryptor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25C62DB09DF700B2E84D /* SecureEncryptor.swift */; };
 		C98D25E32DB09DF700B2E84D /* VCManagerDataModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25D72DB09DF700B2E84D /* VCManagerDataModel.swift */; };
@@ -119,7 +198,6 @@
 		C98D25EA2DB09DF700B2E84D /* WalletCoreCommonError.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25DA2DB09DF700B2E84D /* WalletCoreCommonError.swift */; };
 		C98D25EB2DB09DF700B2E84D /* SecureEnclaveManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25CA2DB09DF700B2E84D /* SecureEnclaveManager.swift */; };
 		C98D25EC2DB09DF700B2E84D /* KeyManagerError.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25DB2DB09DF700B2E84D /* KeyManagerError.swift */; };
-		C98D25ED2DB09DF700B2E84D /* OpenSSLWrapper.m in Sources */ = {isa = PBXBuildFile; fileRef = C98D25CC2DB09DF700B2E84D /* OpenSSLWrapper.m */; };
 		C98D25EE2DB09DF700B2E84D /* Secp256R1Manager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25C92DB09DF700B2E84D /* Secp256R1Manager.swift */; };
 		C98D25EF2DB09DF700B2E84D /* StorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25C82DB09DF700B2E84D /* StorageManager.swift */; };
 		C98D25F02DB09DF700B2E84D /* VCManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25C52DB09DF700B2E84D /* VCManager.swift */; };
@@ -130,16 +208,17 @@
 		C98D25F52DB09DF700B2E84D /* KeyManagerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25D22DB09DF700B2E84D /* KeyManagerProtocol.swift */; };
 		C98D25F62DB09DF700B2E84D /* DIDManagerDataModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25D62DB09DF700B2E84D /* DIDManagerDataModel.swift */; };
 		C98D25F72DB09DF700B2E84D /* KeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25C32DB09DF700B2E84D /* KeyManager.swift */; };
-		C98D25F82DB09DF700B2E84D /* OpenSSLWrapper.h in Headers */ = {isa = PBXBuildFile; fileRef = C98D25CB2DB09DF700B2E84D /* OpenSSLWrapper.h */; };
 		C98D25FA2DB0A10700B2E84D /* SecKey+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25F92DB0A10700B2E84D /* SecKey+Extension.swift */; };
 		C98D25FF2DB0A5DE00B2E84D /* Date+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25FB2DB0A5DE00B2E84D /* Date+Extension.swift */; };
 		C98D26002DB0A5DE00B2E84D /* CFError+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25FC2DB0A5DE00B2E84D /* CFError+Extension.swift */; };
 		C98D26012DB0A5DE00B2E84D /* PrivateKey+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25FE2DB0A5DE00B2E84D /* PrivateKey+Extension.swift */; };
 		C98D26022DB0A5DE00B2E84D /* Error+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D25FD2DB0A5DE00B2E84D /* Error+Extension.swift */; };
-		C98D26052DB0A62B00B2E84D /* openssl.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = C98D26032DB0A62B00B2E84D /* openssl.xcframework */; };
+		C98D52563000BDB600DD48AC /* JWE.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D52553000BDB300DD48AC /* JWE.swift */; };
+		AAAA0047000000000000E365 /* OID4VPResponseUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0046000000000000E365 /* OID4VPResponseUtil.swift */; };
+		C98D82A82FA0811600AF5BC2 /* CNonce.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D82A72FA0810E00AF5BC2 /* CNonce.swift */; };
 		C9CF5DAD2DAF41540078DFFA /* CommunicationAPIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9CF5DAC2DAF41540078DFFA /* CommunicationAPIError.swift */; };
-		C9CF5DAE2DAF41540078DFFA /* CommnunicationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9CF5DAA2DAF41540078DFFA /* CommnunicationClient.swift */; };
-		C9CF5DAF2DAF41540078DFFA /* CommnunicationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9CF5DAB2DAF41540078DFFA /* CommnunicationProtocol.swift */; };
+		C9CF5DAE2DAF41540078DFFA /* CommunicationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9CF5DAA2DAF41540078DFFA /* CommunicationClient.swift */; };
+		C9CF5DAF2DAF41540078DFFA /* CommunicationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9CF5DAB2DAF41540078DFFA /* CommunicationProtocol.swift */; };
 		C9CF5DB92DAF7A250078DFFA /* MultibaseUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9CF5DB72DAF7A250078DFFA /* MultibaseUtils.swift */; };
 		C9CF5DBA2DAF7A250078DFFA /* CryptoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9CF5DB62DAF7A250078DFFA /* CryptoUtils.swift */; };
 		C9CF5DBB2DAF7A250078DFFA /* DigestUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9CF5DB82DAF7A250078DFFA /* DigestUtils.swift */; };
@@ -216,6 +295,7 @@
 		C9F294B72DB0BA21005376E1 /* SecureEnclaveManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F294AE2DB0BA21005376E1 /* SecureEnclaveManagerTests.swift */; };
 		C9F294B92DB0BA21005376E1 /* StorageManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F294B12DB0BA21005376E1 /* StorageManagerTests.swift */; };
 		C9F294BA2DB0BA21005376E1 /* DIDManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F294B22DB0BA21005376E1 /* DIDManagerTests.swift */; };
+		AAAA0403000000000000E365 /* ZKPManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA0402000000000000E365 /* ZKPManagerTests.swift */; };
 		C9F294BB2DB0BA21005376E1 /* VCManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F294B32DB0BA21005376E1 /* VCManagerTests.swift */; };
 		C9F294BD2DB0BA57005376E1 /* Encodable+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F294BC2DB0BA57005376E1 /* Encodable+Extension.swift */; };
 		C9F414ED2DAE5D6A00C04A1A /* CoreDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F414E72DAE5D6A00C04A1A /* CoreDataManager.swift */; };
@@ -281,10 +361,62 @@
 		7CB8D82C2BC917370063D094 /* DIDWalletSDK.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = DIDWalletSDK.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		7CB8D8362BC917370063D094 /* DIDWalletSDKTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DIDWalletSDKTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7CB8D83B2BC917370063D094 /* WalletSDKTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletSDKTests.swift; sourceTree = "<group>"; };
+		AAAA0401000000000000E365 /* WalletTokenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletTokenTests.swift; sourceTree = "<group>"; };
 		7CDED7FD2C7830CC009CE791 /* WalletTokenMock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletTokenMock.swift; sourceTree = "<group>"; };
 		7CDED7FF2C7830ED009CE791 /* WalletCoreMock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletCoreMock.swift; sourceTree = "<group>"; };
 		7CDED8012C783121009CE791 /* WalletLockManagerMock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletLockManagerMock.swift; sourceTree = "<group>"; };
 		7CDED8052C784EE6009CE791 /* MockData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockData.swift; sourceTree = "<group>"; };
+		AAAA0003000000000000E365 /* OID4VPTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OID4VPTests.swift; sourceTree = "<group>"; };
+		AAAA0005000000000000E365 /* JWETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JWETests.swift; sourceTree = "<group>"; };
+		AAAA0212000000000000E365 /* CBORVendorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CBORVendorTests.swift; sourceTree = "<group>"; };
+		AAAA0306000000000000E365 /* MdocTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocTests.swift; sourceTree = "<group>"; };
+		AAAA0314000000000000E365 /* MdocCredentialAdapterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocCredentialAdapterTests.swift; sourceTree = "<group>"; };
+		AAAA0330000000000000E365 /* MdocPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocPresenterTests.swift; sourceTree = "<group>"; };
+		AAAA0360000000000000E365 /* SdJwtConsentItemTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SdJwtConsentItemTests.swift; sourceTree = "<group>"; };
+		AAAA03A2000000000000E365 /* SdJwtStatusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SdJwtStatusTests.swift; sourceTree = "<group>"; };
+		AAAA0380000000000000E365 /* CredentialFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialFormatTests.swift; sourceTree = "<group>"; };
+		AAAA0370000000000000E365 /* IssuerDidTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IssuerDidTests.swift; sourceTree = "<group>"; };
+		AAAA0332000000000000E365 /* JWKThumbprintTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JWKThumbprintTests.swift; sourceTree = "<group>"; };
+		AAAA03C3000000000000E365 /* MdocProximityRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocProximityRequestTests.swift; sourceTree = "<group>"; };
+		AAAA03D3000000000000E365 /* MdocProximityResponseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocProximityResponseTests.swift; sourceTree = "<group>"; };
+		AAAA03B2000000000000E365 /* MdocDeviceAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocDeviceAuthTests.swift; sourceTree = "<group>"; };
+		AAAA0308000000000000E365 /* MdocFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocFixtures.swift; sourceTree = "<group>"; };
+		AAAA0010000000000000E365 /* ParsedCredential.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsedCredential.swift; sourceTree = "<group>"; };
+		AAAA0012000000000000E365 /* CredentialAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialAdapter.swift; sourceTree = "<group>"; };
+		AAAA0014000000000000E365 /* CredentialAdapterRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialAdapterRegistry.swift; sourceTree = "<group>"; };
+		AAAA0016000000000000E365 /* ClaimMatchingHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaimMatchingHelper.swift; sourceTree = "<group>"; };
+		AAAA0018000000000000E365 /* SDJWTCredentialAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDJWTCredentialAdapter.swift; sourceTree = "<group>"; };
+		AAAA001A000000000000E365 /* VerifiableCredentialAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerifiableCredentialAdapter.swift; sourceTree = "<group>"; };
+		AAAA001E000000000000E365 /* OID4VCICredential.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OID4VCICredential.swift; sourceTree = "<group>"; };
+		AAAA0030000000000000E365 /* KBJWTPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KBJWTPayload.swift; sourceTree = "<group>"; };
+		AAAA0032000000000000E365 /* SDJWTPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDJWTPresenter.swift; sourceTree = "<group>"; };
+		AAAA0044000000000000E365 /* MatchedCredential.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchedCredential.swift; sourceTree = "<group>"; };
+		AAAA0100000000000000E365 /* SDJWTClaimIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDJWTClaimIndex.swift; sourceTree = "<group>"; };
+		AAAA0302000000000000E365 /* Mdoc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mdoc.swift; sourceTree = "<group>"; };
+		AAAA03A0000000000000E365 /* StatusListReference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusListReference.swift; sourceTree = "<group>"; };
+		AAAA0310000000000000E365 /* MdocClaimIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocClaimIndex.swift; sourceTree = "<group>"; };
+		AAAA0320000000000000E365 /* MdocPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocPresenter.swift; sourceTree = "<group>"; };
+		AAAA0322000000000000E365 /* JWKThumbprint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JWKThumbprint.swift; sourceTree = "<group>"; };
+		AAAA03C1000000000000E365 /* MdocProximityRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocProximityRequest.swift; sourceTree = "<group>"; };
+		AAAA03D1000000000000E365 /* MdocProximityResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocProximityResponse.swift; sourceTree = "<group>"; };
+		AAAA03B0000000000000E365 /* MdocDeviceAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocDeviceAuth.swift; sourceTree = "<group>"; };
+		AAAA03E0000000000000E365 /* CredentialRevocationToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialRevocationToken.swift; sourceTree = "<group>"; };
+		AAAA03E4000000000000E365 /* CredentialProofToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialProofToken.swift; sourceTree = "<group>"; };
+		AAAA03E6000000000000E365 /* CredentialProofTokenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialProofTokenTests.swift; sourceTree = "<group>"; };
+		AAAA03E2000000000000E365 /* CredentialRevocationTokenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialRevocationTokenTests.swift; sourceTree = "<group>"; };
+		AAAA0312000000000000E365 /* MdocCredentialAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MdocCredentialAdapter.swift; sourceTree = "<group>"; };
+		AAAA0304000000000000E365 /* COSE.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = COSE.swift; sourceTree = "<group>"; };
+		AAAA0200000000000000E365 /* CBOR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CBOR.swift; sourceTree = "<group>"; };
+		AAAA0202000000000000E365 /* CBORDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CBORDecoder.swift; sourceTree = "<group>"; };
+		AAAA0204000000000000E365 /* CBOREncodable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CBOREncodable.swift; sourceTree = "<group>"; };
+		AAAA0206000000000000E365 /* CBOREncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CBOREncoder.swift; sourceTree = "<group>"; };
+		AAAA0208000000000000E365 /* CBORInputStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CBORInputStream.swift; sourceTree = "<group>"; };
+		AAAA020A000000000000E365 /* CBOROptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CBOROptions.swift; sourceTree = "<group>"; };
+		AAAA020C000000000000E365 /* CBORUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CBORUtil.swift; sourceTree = "<group>"; };
+		AAAA020E000000000000E365 /* FixedWidthInteger+Bytes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FixedWidthInteger+Bytes.swift"; sourceTree = "<group>"; };
+		AAAA0210000000000000E365 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		AAAA0300000000000000E365 /* UNLICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = UNLICENSE; sourceTree = "<group>"; };
+		AAAA0050000000000000E365 /* OID4VCIIssuerList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OID4VCIIssuerList.swift; sourceTree = "<group>"; };
 		C90D3B922DAF909C00292BFD /* Digest+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Digest+Extension.swift"; sourceTree = "<group>"; };
 		C90D3B952DAFA61400292BFD /* DidDocumentType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DidDocumentType.swift; sourceTree = "<group>"; };
 		C90D3B962DAFA61400292BFD /* OfferTypeEnum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfferTypeEnum.swift; sourceTree = "<group>"; };
@@ -350,15 +482,43 @@
 		C90D3C1A2DAFA62200292BFD /* PropertyWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PropertyWrapper.swift; sourceTree = "<group>"; };
 		C90D3C1C2DAFA64C00292BFD /* DataModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataModelProtocol.swift; sourceTree = "<group>"; };
 		C90D3C202DAFA66C00292BFD /* DataModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataModelTests.swift; sourceTree = "<group>"; };
+		AAAA0350000000000000E365 /* OrderedStringMapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderedStringMapTests.swift; sourceTree = "<group>"; };
+		AAAA0352000000000000E365 /* ChallengeOrderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeOrderTests.swift; sourceTree = "<group>"; };
 		C90D3C222DAFAC0800292BFD /* DataModelEnums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataModelEnums.swift; sourceTree = "<group>"; };
-		C90D3C242DAFAF5500292BFD /* OptionSet+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OptionSet+Extension.swift"; sourceTree = "<group>"; };
+		C91A34142F88DC7000F20388 /* DCQLCredentialMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DCQLCredentialMatcher.swift; sourceTree = "<group>"; };
+		C91A34152F88DC7000F20388 /* DCQLPathProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DCQLPathProcessor.swift; sourceTree = "<group>"; };
+		C91A34162F88DC7000F20388 /* DCQLQuery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DCQLQuery.swift; sourceTree = "<group>"; };
+		C91A34172F88DC7000F20388 /* DCQLQueryValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DCQLQueryValidator.swift; sourceTree = "<group>"; };
+		C91A341D2F88DCAB00F20388 /* AnyJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnyJSON.swift; sourceTree = "<group>"; };
+		C91A34202F88E08600F20388 /* AuthorizationDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorizationDetails.swift; sourceTree = "<group>"; };
+		C91A34222F88E0B300F20388 /* CredentialOfferRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialOfferRequest.swift; sourceTree = "<group>"; };
+		C91A34242F88E0EF00F20388 /* CredentialOfferResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialOfferResponse.swift; sourceTree = "<group>"; };
+		C91A34262F88E16D00F20388 /* CredentialRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialRequest.swift; sourceTree = "<group>"; };
+		C91A34282F88E1E100F20388 /* CredentialResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialResponse.swift; sourceTree = "<group>"; };
+		C91A342A2F88E21D00F20388 /* IssuerMetadataResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IssuerMetadataResponse.swift; sourceTree = "<group>"; };
+		C91A342D2F88E55500F20388 /* JSON+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JSON+Extension.swift"; sourceTree = "<group>"; };
+		C91A34302F88E5E800F20388 /* SDJWT.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDJWT.swift; sourceTree = "<group>"; };
+		C91A34322F88EFDD00F20388 /* JWK.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JWK.swift; sourceTree = "<group>"; };
+		C91A34352F88F84A00F20388 /* TokenRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenRequest.swift; sourceTree = "<group>"; };
+		C91A34372F88F88D00F20388 /* TokenResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenResponse.swift; sourceTree = "<group>"; };
+		C923E88E2FFB8CC900B3663B /* OID4VCManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OID4VCManager.swift; sourceTree = "<group>"; };
 		C95C41472E6562C800DBD01F /* ResponseTxId.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponseTxId.swift; sourceTree = "<group>"; };
+		C95C738D2F99E5C30031E365 /* OID4VCITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OID4VCITests.swift; sourceTree = "<group>"; };
 		C96061CF2DDEB41900A67DA3 /* CredDefVO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredDefVO.swift; sourceTree = "<group>"; };
 		C96061D12DDEB65600A67DA3 /* CredSchemaVO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredSchemaVO.swift; sourceTree = "<group>"; };
 		C96061D32DDF261B00A67DA3 /* CredInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredInfo.swift; sourceTree = "<group>"; };
+		C9623BE82F9F290D00641A5E /* JWS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JWS.swift; sourceTree = "<group>"; };
+		C96BBB742F9B3CEF008AB547 /* IssuerJWTMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IssuerJWTMetadata.swift; sourceTree = "<group>"; };
+		C96F353E2EBAEDC3007BCE1F /* P256V.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P256V.swift; sourceTree = "<group>"; };
+		C96F35402EBB37B3007BCE1F /* PublicKey+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PublicKey+Extension.swift"; sourceTree = "<group>"; };
 		C9712A5D2C91887400DE37D1 /* CoreData.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreData.framework; path = System/Library/Frameworks/CoreData.framework; sourceTree = SDKROOT; };
 		C97A625C2EC32BC100F3789D /* LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSE.md; sourceTree = "<group>"; };
 		C97A625E2EC32BCA00F3789D /* LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE.txt; sourceTree = "<group>"; };
+		C97BAFBF2FFDEBAB0057319A /* CredentialItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialItem.swift; sourceTree = "<group>"; };
+		AAAA0340000000000000E365 /* OrderedStringMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderedStringMap.swift; sourceTree = "<group>"; };
+		C97CF63E2FAD9FFF00299576 /* AuthorizationRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorizationRequest.swift; sourceTree = "<group>"; };
+		C980BAE73011E1AA0032DC08 /* OID4VCManagerError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OID4VCManagerError.swift; sourceTree = "<group>"; };
+		C98B32962FEE19C9000B3D29 /* DIDUtility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DIDUtility.swift; sourceTree = "<group>"; };
 		C98BAF452E9F77A200CED7CA /* WalletServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletServiceProtocol.swift; sourceTree = "<group>"; };
 		C98D25C32DB09DF700B2E84D /* KeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyManager.swift; sourceTree = "<group>"; };
 		C98D25C42DB09DF700B2E84D /* DIDManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DIDManager.swift; sourceTree = "<group>"; };
@@ -367,9 +527,6 @@
 		C98D25C82DB09DF700B2E84D /* StorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageManager.swift; sourceTree = "<group>"; };
 		C98D25C92DB09DF700B2E84D /* Secp256R1Manager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Secp256R1Manager.swift; sourceTree = "<group>"; };
 		C98D25CA2DB09DF700B2E84D /* SecureEnclaveManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureEnclaveManager.swift; sourceTree = "<group>"; };
-		C98D25CB2DB09DF700B2E84D /* OpenSSLWrapper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OpenSSLWrapper.h; sourceTree = "<group>"; };
-		C98D25CC2DB09DF700B2E84D /* OpenSSLWrapper.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = OpenSSLWrapper.m; sourceTree = "<group>"; };
-		C98D25CD2DB09DF700B2E84D /* module.modulemap */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.module-map"; path = module.modulemap; sourceTree = "<group>"; };
 		C98D25D02DB09DF700B2E84D /* WalletCoreEnums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletCoreEnums.swift; sourceTree = "<group>"; };
 		C98D25D22DB09DF700B2E84D /* KeyManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyManagerProtocol.swift; sourceTree = "<group>"; };
 		C98D25D32DB09DF700B2E84D /* StorageManagerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageManagerProtocol.swift; sourceTree = "<group>"; };
@@ -389,9 +546,11 @@
 		C98D25FC2DB0A5DE00B2E84D /* CFError+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CFError+Extension.swift"; sourceTree = "<group>"; };
 		C98D25FD2DB0A5DE00B2E84D /* Error+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Error+Extension.swift"; sourceTree = "<group>"; };
 		C98D25FE2DB0A5DE00B2E84D /* PrivateKey+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PrivateKey+Extension.swift"; sourceTree = "<group>"; };
-		C98D26032DB0A62B00B2E84D /* openssl.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = openssl.xcframework; sourceTree = "<group>"; };
-		C9CF5DAA2DAF41540078DFFA /* CommnunicationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommnunicationClient.swift; sourceTree = "<group>"; };
-		C9CF5DAB2DAF41540078DFFA /* CommnunicationProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommnunicationProtocol.swift; sourceTree = "<group>"; };
+		C98D52553000BDB300DD48AC /* JWE.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JWE.swift; sourceTree = "<group>"; };
+		AAAA0046000000000000E365 /* OID4VPResponseUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OID4VPResponseUtil.swift; sourceTree = "<group>"; };
+		C98D82A72FA0810E00AF5BC2 /* CNonce.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CNonce.swift; sourceTree = "<group>"; };
+		C9CF5DAA2DAF41540078DFFA /* CommunicationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunicationClient.swift; sourceTree = "<group>"; };
+		C9CF5DAB2DAF41540078DFFA /* CommunicationProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunicationProtocol.swift; sourceTree = "<group>"; };
 		C9CF5DAC2DAF41540078DFFA /* CommunicationAPIError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunicationAPIError.swift; sourceTree = "<group>"; };
 		C9CF5DB62DAF7A250078DFFA /* CryptoUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoUtils.swift; sourceTree = "<group>"; };
 		C9CF5DB72DAF7A250078DFFA /* MultibaseUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultibaseUtils.swift; sourceTree = "<group>"; };
@@ -468,6 +627,7 @@
 		C9F294B02DB0BA21005376E1 /* KeyManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyManagerTests.swift; sourceTree = "<group>"; };
 		C9F294B12DB0BA21005376E1 /* StorageManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageManagerTests.swift; sourceTree = "<group>"; };
 		C9F294B22DB0BA21005376E1 /* DIDManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DIDManagerTests.swift; sourceTree = "<group>"; };
+		AAAA0402000000000000E365 /* ZKPManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZKPManagerTests.swift; sourceTree = "<group>"; };
 		C9F294B32DB0BA21005376E1 /* VCManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VCManagerTests.swift; sourceTree = "<group>"; };
 		C9F294BC2DB0BA57005376E1 /* Encodable+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Encodable+Extension.swift"; sourceTree = "<group>"; };
 		C9F414E62DAE5D6A00C04A1A /* Ca.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ca.swift; sourceTree = "<group>"; };
@@ -490,7 +650,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				C9712A5E2C91887400DE37D1 /* CoreData.framework in Frameworks */,
-				C98D26052DB0A62B00B2E84D /* openssl.xcframework in Frameworks */,
 				C9EB1A8E2DB772CF00D152EE /* OrderedCollections in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -519,6 +678,7 @@
 		7CA9828F2C85CEBA00EDF367 /* DIDWalletSDK */ = {
 			isa = PBXGroup;
 			children = (
+				C91A34122F88D7E700F20388 /* OID4VC */,
 				C9EB19B02DB7605100D152EE /* Defines */,
 				C9EB19772DB75EFF00D152EE /* OpenSource */,
 				C9F414F22DAE5D7700C04A1A /* Wallet */,
@@ -528,7 +688,6 @@
 				C9F415062DAE60F900C04A1A /* Communication */,
 				C9CF5DB42DAF700B0078DFFA /* Extension */,
 				C90D3B942DAFA5FF00292BFD /* PropertyWrapper */,
-				C98D26042DB0A62B00B2E84D /* Framework */,
 				7CA9828B2C85CEBA00EDF367 /* DIDWalletSDK.h */,
 			);
 			path = DIDWalletSDK;
@@ -572,6 +731,7 @@
 		7CB8D83A2BC917370063D094 /* DIDWalletSDKTests */ = {
 			isa = PBXGroup;
 			children = (
+				C95C738C2F99E5960031E365 /* OID4VC */,
 				C9F294AB2DB0BA17005376E1 /* WalletCore */,
 				C90D3C1F2DAFA65900292BFD /* DataModel */,
 				C9CF5DD52DAF7BFD0078DFFA /* Utility */,
@@ -586,6 +746,23 @@
 				C9712A5D2C91887400DE37D1 /* CoreData.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		AAAA001C000000000000E365 /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				AAAA001E000000000000E365 /* OID4VCICredential.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+		AAAA0034000000000000E365 /* Presentation */ = {
+			isa = PBXGroup;
+			children = (
+				AAAA0032000000000000E365 /* SDJWTPresenter.swift */,
+				AAAA0320000000000000E365 /* MdocPresenter.swift */,
+			);
+			path = Presentation;
 			sourceTree = "<group>";
 		};
 		C90D3B942DAFA5FF00292BFD /* PropertyWrapper */ = {
@@ -738,6 +915,7 @@
 		C90D3BDC2DAFA61400292BFD /* Client */ = {
 			isa = PBXGroup;
 			children = (
+				C97BAFBE2FFDEB9A0057319A /* Common */,
 				C9EB19CE2DB7632B00D152EE /* ZKP */,
 				C90D3BD62DAFA61400292BFD /* DIDDocument.swift */,
 				C90D3BD72DAFA61400292BFD /* VerifiableCredential.swift */,
@@ -761,8 +939,102 @@
 			isa = PBXGroup;
 			children = (
 				C90D3C202DAFA66C00292BFD /* DataModelTests.swift */,
+				AAAA0350000000000000E365 /* OrderedStringMapTests.swift */,
+				AAAA0380000000000000E365 /* CredentialFormatTests.swift */,
+				AAAA0352000000000000E365 /* ChallengeOrderTests.swift */,
 			);
 			path = DataModel;
+			sourceTree = "<group>";
+		};
+		C91A34122F88D7E700F20388 /* OID4VC */ = {
+			isa = PBXGroup;
+			children = (
+				C91A342F2F88E5E100F20388 /* Model */,
+				C91A341F2F88DEA300F20388 /* DTO */,
+				C91A341C2F88DC9D00F20388 /* Common */,
+				C91A34132F88D7F300F20388 /* DCQL */,
+				AAAA001C000000000000E365 /* Storage */,
+				AAAA0034000000000000E365 /* Presentation */,
+				AAAA03C0000000000000E365 /* Proximity */,
+			);
+			path = OID4VC;
+			sourceTree = "<group>";
+		};
+		C91A34132F88D7F300F20388 /* DCQL */ = {
+			isa = PBXGroup;
+			children = (
+				C91A34142F88DC7000F20388 /* DCQLCredentialMatcher.swift */,
+				C91A34152F88DC7000F20388 /* DCQLPathProcessor.swift */,
+				C91A34162F88DC7000F20388 /* DCQLQuery.swift */,
+				C91A34172F88DC7000F20388 /* DCQLQueryValidator.swift */,
+				AAAA0010000000000000E365 /* ParsedCredential.swift */,
+				AAAA0012000000000000E365 /* CredentialAdapter.swift */,
+				AAAA0014000000000000E365 /* CredentialAdapterRegistry.swift */,
+				AAAA0016000000000000E365 /* ClaimMatchingHelper.swift */,
+				AAAA0018000000000000E365 /* SDJWTCredentialAdapter.swift */,
+				AAAA0312000000000000E365 /* MdocCredentialAdapter.swift */,
+				AAAA001A000000000000E365 /* VerifiableCredentialAdapter.swift */,
+			);
+			path = DCQL;
+			sourceTree = "<group>";
+		};
+		AAAA03C0000000000000E365 /* Proximity */ = {
+			isa = PBXGroup;
+			children = (
+				AAAA03C1000000000000E365 /* MdocProximityRequest.swift */,
+				AAAA03D1000000000000E365 /* MdocProximityResponse.swift */,
+			);
+			path = Proximity;
+			sourceTree = "<group>";
+		};
+		C91A341C2F88DC9D00F20388 /* Common */ = {
+			isa = PBXGroup;
+			children = (
+				C98D52553000BDB300DD48AC /* JWE.swift */,
+				C91A34322F88EFDD00F20388 /* JWK.swift */,
+				AAAA0304000000000000E365 /* COSE.swift */,
+				AAAA0322000000000000E365 /* JWKThumbprint.swift */,
+				AAAA03B0000000000000E365 /* MdocDeviceAuth.swift */,
+				AAAA03E0000000000000E365 /* CredentialRevocationToken.swift */,
+				AAAA03E4000000000000E365 /* CredentialProofToken.swift */,
+				C91A341D2F88DCAB00F20388 /* AnyJSON.swift */,
+				AAAA0046000000000000E365 /* OID4VPResponseUtil.swift */,
+			);
+			path = Common;
+			sourceTree = "<group>";
+		};
+		C91A341F2F88DEA300F20388 /* DTO */ = {
+			isa = PBXGroup;
+			children = (
+				C98D82A72FA0810E00AF5BC2 /* CNonce.swift */,
+				AAAA0050000000000000E365 /* OID4VCIIssuerList.swift */,
+				AAAA0030000000000000E365 /* KBJWTPayload.swift */,
+				C96BBB742F9B3CEF008AB547 /* IssuerJWTMetadata.swift */,
+				C91A34372F88F88D00F20388 /* TokenResponse.swift */,
+				C91A34352F88F84A00F20388 /* TokenRequest.swift */,
+				C91A342A2F88E21D00F20388 /* IssuerMetadataResponse.swift */,
+				C91A34282F88E1E100F20388 /* CredentialResponse.swift */,
+				C91A34262F88E16D00F20388 /* CredentialRequest.swift */,
+				C91A34242F88E0EF00F20388 /* CredentialOfferResponse.swift */,
+				C91A34222F88E0B300F20388 /* CredentialOfferRequest.swift */,
+				C91A34202F88E08600F20388 /* AuthorizationDetails.swift */,
+			);
+			path = DTO;
+			sourceTree = "<group>";
+		};
+		C91A342F2F88E5E100F20388 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				C97CF63E2FAD9FFF00299576 /* AuthorizationRequest.swift */,
+				C9623BE82F9F290D00641A5E /* JWS.swift */,
+				C91A34302F88E5E800F20388 /* SDJWT.swift */,
+				AAAA0044000000000000E365 /* MatchedCredential.swift */,
+				AAAA0100000000000000E365 /* SDJWTClaimIndex.swift */,
+				AAAA0302000000000000E365 /* Mdoc.swift */,
+				AAAA03A0000000000000E365 /* StatusListReference.swift */,
+				AAAA0310000000000000E365 /* MdocClaimIndex.swift */,
+			);
+			path = Model;
 			sourceTree = "<group>";
 		};
 		C94CDF3E2DAFB27D005FA89F /* Core */ = {
@@ -780,6 +1052,47 @@
 			path = Core;
 			sourceTree = "<group>";
 		};
+		AAAA030A000000000000E365 /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				AAAA0308000000000000E365 /* MdocFixtures.swift */,
+			);
+			path = Fixtures;
+			sourceTree = "<group>";
+		};
+		C95C738C2F99E5960031E365 /* OID4VC */ = {
+			isa = PBXGroup;
+			children = (
+				C95C738D2F99E5C30031E365 /* OID4VCITests.swift */,
+				AAAA0003000000000000E365 /* OID4VPTests.swift */,
+				AAAA0005000000000000E365 /* JWETests.swift */,
+				AAAA0212000000000000E365 /* CBORVendorTests.swift */,
+				AAAA0306000000000000E365 /* MdocTests.swift */,
+				AAAA0314000000000000E365 /* MdocCredentialAdapterTests.swift */,
+				AAAA0330000000000000E365 /* MdocPresenterTests.swift */,
+				AAAA0360000000000000E365 /* SdJwtConsentItemTests.swift */,
+				AAAA03A2000000000000E365 /* SdJwtStatusTests.swift */,
+				AAAA0370000000000000E365 /* IssuerDidTests.swift */,
+				AAAA0332000000000000E365 /* JWKThumbprintTests.swift */,
+				AAAA03C3000000000000E365 /* MdocProximityRequestTests.swift */,
+				AAAA03D3000000000000E365 /* MdocProximityResponseTests.swift */,
+				AAAA03B2000000000000E365 /* MdocDeviceAuthTests.swift */,
+				AAAA03E2000000000000E365 /* CredentialRevocationTokenTests.swift */,
+				AAAA03E6000000000000E365 /* CredentialProofTokenTests.swift */,
+				AAAA030A000000000000E365 /* Fixtures */,
+			);
+			path = OID4VC;
+			sourceTree = "<group>";
+		};
+		C97BAFBE2FFDEB9A0057319A /* Common */ = {
+			isa = PBXGroup;
+			children = (
+				C97BAFBF2FFDEBAB0057319A /* CredentialItem.swift */,
+				AAAA0340000000000000E365 /* OrderedStringMap.swift */,
+			);
+			path = Common;
+			sourceTree = "<group>";
+		};
 		C98BAF472E9F77E700CED7CA /* Protocol */ = {
 			isa = PBXGroup;
 			children = (
@@ -792,6 +1105,7 @@
 		C98D25C72DB09DF700B2E84D /* MainComponent */ = {
 			isa = PBXGroup;
 			children = (
+				C923E88E2FFB8CC900B3663B /* OID4VCManager.swift */,
 				C98D25C32DB09DF700B2E84D /* KeyManager.swift */,
 				C98D25C42DB09DF700B2E84D /* DIDManager.swift */,
 				C98D25C52DB09DF700B2E84D /* VCManager.swift */,
@@ -801,23 +1115,13 @@
 			path = MainComponent;
 			sourceTree = "<group>";
 		};
-		C98D25CE2DB09DF700B2E84D /* Bridging */ = {
-			isa = PBXGroup;
-			children = (
-				C98D25CB2DB09DF700B2E84D /* OpenSSLWrapper.h */,
-				C98D25CC2DB09DF700B2E84D /* OpenSSLWrapper.m */,
-				C98D25CD2DB09DF700B2E84D /* module.modulemap */,
-			);
-			path = Bridging;
-			sourceTree = "<group>";
-		};
 		C98D25CF2DB09DF700B2E84D /* SubComponent */ = {
 			isa = PBXGroup;
 			children = (
+				C96F353E2EBAEDC3007BCE1F /* P256V.swift */,
 				C98D25C82DB09DF700B2E84D /* StorageManager.swift */,
 				C98D25C92DB09DF700B2E84D /* Secp256R1Manager.swift */,
 				C98D25CA2DB09DF700B2E84D /* SecureEnclaveManager.swift */,
-				C98D25CE2DB09DF700B2E84D /* Bridging */,
 			);
 			path = SubComponent;
 			sourceTree = "<group>";
@@ -853,6 +1157,7 @@
 		C98D25E12DB09DF700B2E84D /* Error */ = {
 			isa = PBXGroup;
 			children = (
+				C980BAE73011E1AA0032DC08 /* OID4VCManagerError.swift */,
 				C98D25D92DB09DF700B2E84D /* WalletCoreError.swift */,
 				C98D25DA2DB09DF700B2E84D /* WalletCoreCommonError.swift */,
 				C98D25DB2DB09DF700B2E84D /* KeyManagerError.swift */,
@@ -866,19 +1171,12 @@
 			path = Error;
 			sourceTree = "<group>";
 		};
-		C98D26042DB0A62B00B2E84D /* Framework */ = {
-			isa = PBXGroup;
-			children = (
-				C98D26032DB0A62B00B2E84D /* openssl.xcframework */,
-			);
-			path = Framework;
-			sourceTree = "<group>";
-		};
 		C9CF5DB02DAF41600078DFFA /* WalletAPI */ = {
 			isa = PBXGroup;
 			children = (
 				C9F294BE2DB0BAE5005376E1 /* Mocks */,
 				7CB8D83B2BC917370063D094 /* WalletSDKTests.swift */,
+				AAAA0401000000000000E365 /* WalletTokenTests.swift */,
 			);
 			path = WalletAPI;
 			sourceTree = "<group>";
@@ -886,7 +1184,7 @@
 		C9CF5DB42DAF700B0078DFFA /* Extension */ = {
 			isa = PBXGroup;
 			children = (
-				C90D3C242DAFAF5500292BFD /* OptionSet+Extension.swift */,
+				C91A342D2F88E55500F20388 /* JSON+Extension.swift */,
 				C9EB19B32DB760A600D152EE /* BigInt+String.swift */,
 				C90D3B922DAF909C00292BFD /* Digest+Extension.swift */,
 				C9CF5DCF2DAF7BF30078DFFA /* String+Extension.swift */,
@@ -898,6 +1196,7 @@
 				C98D25FC2DB0A5DE00B2E84D /* CFError+Extension.swift */,
 				C98D25FD2DB0A5DE00B2E84D /* Error+Extension.swift */,
 				C98D25FE2DB0A5DE00B2E84D /* PrivateKey+Extension.swift */,
+				C96F35402EBB37B3007BCE1F /* PublicKey+Extension.swift */,
 			);
 			path = Extension;
 			sourceTree = "<group>";
@@ -968,8 +1267,26 @@
 			children = (
 				C9EB197D2DB75F1900D152EE /* RNJSON */,
 				C9EB19942DB75F1900D152EE /* BigInt */,
+				AAAA0211000000000000E365 /* SwiftCBOR */,
 			);
 			path = OpenSource;
+			sourceTree = "<group>";
+		};
+		AAAA0211000000000000E365 /* SwiftCBOR */ = {
+			isa = PBXGroup;
+			children = (
+				AAAA0300000000000000E365 /* UNLICENSE */,
+				AAAA0210000000000000E365 /* README.md */,
+				AAAA0200000000000000E365 /* CBOR.swift */,
+				AAAA0202000000000000E365 /* CBORDecoder.swift */,
+				AAAA0204000000000000E365 /* CBOREncodable.swift */,
+				AAAA0206000000000000E365 /* CBOREncoder.swift */,
+				AAAA0208000000000000E365 /* CBORInputStream.swift */,
+				AAAA020A000000000000E365 /* CBOROptions.swift */,
+				AAAA020C000000000000E365 /* CBORUtil.swift */,
+				AAAA020E000000000000E365 /* FixedWidthInteger+Bytes.swift */,
+			);
+			path = SwiftCBOR;
 			sourceTree = "<group>";
 		};
 		C9EB197D2DB75F1900D152EE /* RNJSON */ = {
@@ -1034,6 +1351,7 @@
 		C9EB19BC2DB7617600D152EE /* Utility */ = {
 			isa = PBXGroup;
 			children = (
+				C98B32962FEE19C9000B3D29 /* DIDUtility.swift */,
 				C9EB19CB2DB761CF00D152EE /* ZKP */,
 			);
 			path = Utility;
@@ -1107,6 +1425,7 @@
 				C9F294B12DB0BA21005376E1 /* StorageManagerTests.swift */,
 				C9F294B22DB0BA21005376E1 /* DIDManagerTests.swift */,
 				C9F294B32DB0BA21005376E1 /* VCManagerTests.swift */,
+				AAAA0402000000000000E365 /* ZKPManagerTests.swift */,
 			);
 			path = WalletCore;
 			sourceTree = "<group>";
@@ -1155,8 +1474,8 @@
 		C9F415062DAE60F900C04A1A /* Communication */ = {
 			isa = PBXGroup;
 			children = (
-				C9CF5DAA2DAF41540078DFFA /* CommnunicationClient.swift */,
-				C9CF5DAB2DAF41540078DFFA /* CommnunicationProtocol.swift */,
+				C9CF5DAA2DAF41540078DFFA /* CommunicationClient.swift */,
+				C9CF5DAB2DAF41540078DFFA /* CommunicationProtocol.swift */,
 				C9CF5DAC2DAF41540078DFFA /* CommunicationAPIError.swift */,
 			);
 			path = Communication;
@@ -1170,7 +1489,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				7CA982A62C85CEBA00EDF367 /* DIDWalletSDK.h in Headers */,
-				C98D25F82DB09DF700B2E84D /* OpenSSLWrapper.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1295,6 +1613,7 @@
 			files = (
 				C97A625F2EC32BCA00F3789D /* LICENSE.txt in Resources */,
 				C97A625D2EC32BC100F3789D /* LICENSE.md in Resources */,
+				AAAA0301000000000000E365 /* UNLICENSE in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1322,19 +1641,30 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AAAA0201000000000000E365 /* CBOR.swift in Sources */,
+				AAAA0203000000000000E365 /* CBORDecoder.swift in Sources */,
+				AAAA0205000000000000E365 /* CBOREncodable.swift in Sources */,
+				AAAA0207000000000000E365 /* CBOREncoder.swift in Sources */,
+				AAAA0209000000000000E365 /* CBORInputStream.swift in Sources */,
+				AAAA020B000000000000E365 /* CBOROptions.swift in Sources */,
+				AAAA020D000000000000E365 /* CBORUtil.swift in Sources */,
+				AAAA020F000000000000E365 /* FixedWidthInteger+Bytes.swift in Sources */,
 				7CA9829B2C85CEBA00EDF367 /* KeyChainWrapper.swift in Sources */,
+				C97CF63F2FADA00200299576 /* AuthorizationRequest.swift in Sources */,
 				C90D3B932DAF90A100292BFD /* Digest+Extension.swift in Sources */,
 				7CA9829F2C85CEBA00EDF367 /* WalletProtocol.swift in Sources */,
 				C9CF5DB92DAF7A250078DFFA /* MultibaseUtils.swift in Sources */,
 				C9CF5DBA2DAF7A250078DFFA /* CryptoUtils.swift in Sources */,
 				C9CF5DBB2DAF7A250078DFFA /* DigestUtils.swift in Sources */,
+				C91A342B2F88E21E00F20388 /* IssuerMetadataResponse.swift in Sources */,
 				7CA982A42C85CEBA00EDF367 /* WalletLogger.swift in Sources */,
 				7CA9829C2C85CEBA00EDF367 /* Properties.swift in Sources */,
 				C9CF5DAD2DAF41540078DFFA /* CommunicationAPIError.swift in Sources */,
 				C90D3C1B2DAFA62200292BFD /* PropertyWrapper.swift in Sources */,
-				C9CF5DAE2DAF41540078DFFA /* CommnunicationClient.swift in Sources */,
+				C9CF5DAE2DAF41540078DFFA /* CommunicationClient.swift in Sources */,
 				C9EB19952DB75F1900D152EE /* Words and Bits.swift in Sources */,
 				C9EB1A8A2DB7714C00D152EE /* CredentialValues.swift in Sources */,
+				C91A34232F88E0B500F20388 /* CredentialOfferRequest.swift in Sources */,
 				C9EB1A8B2DB7714C00D152EE /* AttributeValue.swift in Sources */,
 				C9EB19962DB75F1900D152EE /* Codable.swift in Sources */,
 				C9EB19972DB75F1900D152EE /* Square Root.swift in Sources */,
@@ -1343,14 +1673,18 @@
 				C9EB19992DB75F1900D152EE /* Decoder.swift in Sources */,
 				C9EB199A2DB75F1900D152EE /* Shifts.swift in Sources */,
 				C9EB199B2DB75F1900D152EE /* Multiplication.swift in Sources */,
+				C96BBB752F9B3D03008AB547 /* IssuerJWTMetadata.swift in Sources */,
 				C9EB199C2DB75F1900D152EE /* Hashable.swift in Sources */,
 				C9EB199D2DB75F1900D152EE /* JSON.swift in Sources */,
 				C9EB199E2DB75F1900D152EE /* Subtraction.swift in Sources */,
 				C9EB199F2DB75F1900D152EE /* Exponentiation.swift in Sources */,
 				C96061D42DDF262000A67DA3 /* CredInfo.swift in Sources */,
+				C96F353F2EBAEDDE007BCE1F /* P256V.swift in Sources */,
 				C9EB19A02DB75F1900D152EE /* GCD.swift in Sources */,
+				C98B32972FEE19D1000B3D29 /* DIDUtility.swift in Sources */,
 				C9EB19A12DB75F1900D152EE /* Bitwise Ops.swift in Sources */,
 				C9EB19A22DB75F1900D152EE /* Data Conversion.swift in Sources */,
+				C91A341E2F88DCAC00F20388 /* AnyJSON.swift in Sources */,
 				C9EB19A32DB75F1900D152EE /* Comparable.swift in Sources */,
 				C9EB19A42DB75F1900D152EE /* BigInt.swift in Sources */,
 				C9EB19A52DB75F1900D152EE /* Random.swift in Sources */,
@@ -1358,15 +1692,19 @@
 				C9EB19A72DB75F1900D152EE /* Integer Conversion.swift in Sources */,
 				C98BAF462E9F77AC00CED7CA /* WalletServiceProtocol.swift in Sources */,
 				C9EB19A82DB75F1900D152EE /* Prime Test.swift in Sources */,
+				C91A34332F88EFE400F20388 /* JWK.swift in Sources */,
+				C91A342E2F88E55E00F20388 /* JSON+Extension.swift in Sources */,
 				C9EB19A92DB75F1900D152EE /* Addition.swift in Sources */,
 				C96061D22DDEB65C00A67DA3 /* CredSchemaVO.swift in Sources */,
+				C96F35412EBB37BB007BCE1F /* PublicKey+Extension.swift in Sources */,
 				C9EB19AA2DB75F1900D152EE /* Floating Point Conversion.swift in Sources */,
+				C91A34382F88F88D00F20388 /* TokenResponse.swift in Sources */,
 				C9EB19AB2DB75F1900D152EE /* Division.swift in Sources */,
 				C9EB19AC2DB75F1900D152EE /* Writer.swift in Sources */,
 				C9EB19AD2DB75F1900D152EE /* String Conversion.swift in Sources */,
 				C9EB19AE2DB75F1900D152EE /* Strideable.swift in Sources */,
 				C9EB19AF2DB75F1900D152EE /* BigUInt.swift in Sources */,
-				C9CF5DAF2DAF41540078DFFA /* CommnunicationProtocol.swift in Sources */,
+				C9CF5DAF2DAF41540078DFFA /* CommunicationProtocol.swift in Sources */,
 				C98D25E22DB09DF700B2E84D /* SecureEncryptor.swift in Sources */,
 				C98D25E32DB09DF700B2E84D /* VCManagerDataModel.swift in Sources */,
 				C98D25E42DB09DF700B2E84D /* WalletCoreEnums.swift in Sources */,
@@ -1389,7 +1727,34 @@
 				C98D25EB2DB09DF700B2E84D /* SecureEnclaveManager.swift in Sources */,
 				C9EB19B42DB760A600D152EE /* BigInt+String.swift in Sources */,
 				C98D25EC2DB09DF700B2E84D /* KeyManagerError.swift in Sources */,
-				C98D25ED2DB09DF700B2E84D /* OpenSSLWrapper.m in Sources */,
+				C91A34182F88DC7000F20388 /* DCQLPathProcessor.swift in Sources */,
+				C91A34192F88DC7000F20388 /* DCQLQueryValidator.swift in Sources */,
+				C91A341A2F88DC7000F20388 /* DCQLQuery.swift in Sources */,
+				C91A341B2F88DC7000F20388 /* DCQLCredentialMatcher.swift in Sources */,
+				AAAA0011000000000000E365 /* ParsedCredential.swift in Sources */,
+				AAAA0013000000000000E365 /* CredentialAdapter.swift in Sources */,
+				AAAA0015000000000000E365 /* CredentialAdapterRegistry.swift in Sources */,
+				AAAA0017000000000000E365 /* ClaimMatchingHelper.swift in Sources */,
+				AAAA0019000000000000E365 /* SDJWTCredentialAdapter.swift in Sources */,
+				AAAA001B000000000000E365 /* VerifiableCredentialAdapter.swift in Sources */,
+				AAAA001F000000000000E365 /* OID4VCICredential.swift in Sources */,
+				AAAA0031000000000000E365 /* KBJWTPayload.swift in Sources */,
+				AAAA0033000000000000E365 /* SDJWTPresenter.swift in Sources */,
+				AAAA0045000000000000E365 /* MatchedCredential.swift in Sources */,
+				AAAA0101000000000000E365 /* SDJWTClaimIndex.swift in Sources */,
+				AAAA0303000000000000E365 /* Mdoc.swift in Sources */,
+				AAAA03A1000000000000E365 /* StatusListReference.swift in Sources */,
+				AAAA0311000000000000E365 /* MdocClaimIndex.swift in Sources */,
+				AAAA0321000000000000E365 /* MdocPresenter.swift in Sources */,
+				AAAA0323000000000000E365 /* JWKThumbprint.swift in Sources */,
+				AAAA03C2000000000000E365 /* MdocProximityRequest.swift in Sources */,
+				AAAA03D2000000000000E365 /* MdocProximityResponse.swift in Sources */,
+				AAAA03B1000000000000E365 /* MdocDeviceAuth.swift in Sources */,
+				AAAA03E1000000000000E365 /* CredentialRevocationToken.swift in Sources */,
+				AAAA03E5000000000000E365 /* CredentialProofToken.swift in Sources */,
+				AAAA0313000000000000E365 /* MdocCredentialAdapter.swift in Sources */,
+				AAAA0305000000000000E365 /* COSE.swift in Sources */,
+				AAAA0051000000000000E365 /* OID4VCIIssuerList.swift in Sources */,
 				C98D25EE2DB09DF700B2E84D /* Secp256R1Manager.swift in Sources */,
 				C98D25EF2DB09DF700B2E84D /* StorageManager.swift in Sources */,
 				C98D25F02DB09DF700B2E84D /* VCManager.swift in Sources */,
@@ -1398,21 +1763,24 @@
 				C98D25F32DB09DF700B2E84D /* DIDManagerError.swift in Sources */,
 				C98D25F42DB09DF700B2E84D /* StorageManagerProtocol.swift in Sources */,
 				C98D25F52DB09DF700B2E84D /* KeyManagerProtocol.swift in Sources */,
+				C9623BE92F9F290F00641A5E /* JWS.swift in Sources */,
 				C98D25F62DB09DF700B2E84D /* DIDManagerDataModel.swift in Sources */,
 				C98D25F72DB09DF700B2E84D /* KeyManager.swift in Sources */,
 				C9CF5DC82DAF7BDF0078DFFA /* UtilityCommonError.swift in Sources */,
-				C90D3C252DAFAF6200292BFD /* OptionSet+Extension.swift in Sources */,
 				C9CF5DC92DAF7BDF0078DFFA /* Base58BTC.swift in Sources */,
 				C9CF5DCA2DAF7BDF0078DFFA /* UtilityDataModels.swift in Sources */,
+				C98D82A82FA0811600AF5BC2 /* CNonce.swift in Sources */,
 				C9CF5DCB2DAF7BDF0078DFFA /* UtilityError.swift in Sources */,
 				C9CF5DCC2DAF7BDF0078DFFA /* CryptoUtilsError.swift in Sources */,
 				C90D3BDD2DAFA61400292BFD /* VerifiablePresentation.swift in Sources */,
+				C91A34362F88F84E00F20388 /* TokenRequest.swift in Sources */,
 				C90D3BDE2DAFA61400292BFD /* RequestUpdateDidDoc.swift in Sources */,
 				C90D3BDF2DAFA61400292BFD /* VCSchema.swift in Sources */,
 				C90D3BE02DAFA61400292BFD /* OfferTypeEnum.swift in Sources */,
 				C90D3BE12DAFA61400292BFD /* Profile.swift in Sources */,
 				C90D3BE22DAFA61400292BFD /* SignedWalletInfo.swift in Sources */,
 				C90D3BE32DAFA61400292BFD /* RoleTypeEnum.swift in Sources */,
+				C980BAE83011E1B00032DC08 /* OID4VCManagerError.swift in Sources */,
 				C90D3BE42DAFA61400292BFD /* DIDDocument.swift in Sources */,
 				C90D3BE52DAFA61400292BFD /* IssueOfferPayload.swift in Sources */,
 				C90D3BE62DAFA61400292BFD /* PresentModeEnum.swift in Sources */,
@@ -1424,6 +1792,8 @@
 				C90D3BEC2DAFA61400292BFD /* AttestedAppInfo.swift in Sources */,
 				C90D3BED2DAFA61400292BFD /* RequestEcdh.swift in Sources */,
 				C90D3BEE2DAFA61400292BFD /* RequestRegisterPii.swift in Sources */,
+				C98D52563000BDB600DD48AC /* JWE.swift in Sources */,
+				AAAA0047000000000000E365 /* OID4VPResponseUtil.swift in Sources */,
 				C90D3BEF2DAFA61400292BFD /* RequestRevokeVc.swift in Sources */,
 				C90D3BF02DAFA61400292BFD /* AccE2e.swift in Sources */,
 				C90D3BF12DAFA61400292BFD /* ConfirmUpdateDidDoc.swift in Sources */,
@@ -1431,10 +1801,13 @@
 				C90D3BF32DAFA61400292BFD /* ServerTokenPurposeEnum.swift in Sources */,
 				C90D3BF42DAFA61400292BFD /* AttestedDIDDoc.swift in Sources */,
 				C90D3BF52DAFA61400292BFD /* WalletTokenSeed.swift in Sources */,
+				C91A34272F88E17200F20388 /* CredentialRequest.swift in Sources */,
 				C90D3BF62DAFA61400292BFD /* RequestRegisterUser.swift in Sources */,
 				C90D3BF72DAFA61400292BFD /* ConfirmRevokeVc.swift in Sources */,
 				C9EB19B62DB760CE00D152EE /* ZKPConstants.swift in Sources */,
 				C90D3BF82DAFA61400292BFD /* RequestOfferPayload.swift in Sources */,
+				C97BAFC02FFDECA30057319A /* CredentialItem.swift in Sources */,
+				AAAA0341000000000000E365 /* OrderedStringMap.swift in Sources */,
 				C90D3BF92DAFA61400292BFD /* ReqRevokeVc.swift in Sources */,
 				C90D3BFA2DAFA61400292BFD /* VCPlan.swift in Sources */,
 				C90D3BFB2DAFA61400292BFD /* RequestIssueVc.swift in Sources */,
@@ -1451,6 +1824,7 @@
 				C90D3C062DAFA61400292BFD /* DidDocumentType.swift in Sources */,
 				C90D3C1E2DAFA64C00292BFD /* DataModelProtocol.swift in Sources */,
 				C90D3C072DAFA61400292BFD /* Wallet.swift in Sources */,
+				C91A34252F88E0F300F20388 /* CredentialOfferResponse.swift in Sources */,
 				C90D3C082DAFA61400292BFD /* RequestRestoreDidDoc.swift in Sources */,
 				C90D3C092DAFA61400292BFD /* ServerTokenData.swift in Sources */,
 				C90D3C0A2DAFA61400292BFD /* RequestAttestedAppInfo.swift in Sources */,
@@ -1486,6 +1860,7 @@
 				C9EB19C52DB7618700D152EE /* ProofInitiator.swift in Sources */,
 				C9EB19C62DB7618700D152EE /* CommitmentHelper.swift in Sources */,
 				C96061D02DDEB42500A67DA3 /* CredDefVO.swift in Sources */,
+				C91A34212F88E08A00F20388 /* AuthorizationDetails.swift in Sources */,
 				C9EB19C72DB7618700D152EE /* CredentialRequestHelper.swift in Sources */,
 				C9EB19C82DB7618700D152EE /* BigIntUtil.swift in Sources */,
 				C9EB19C92DB7618700D152EE /* ChallengeBuilder.swift in Sources */,
@@ -1496,13 +1871,16 @@
 				7CA982A02C85CEBA00EDF367 /* WalletAPI.swift in Sources */,
 				C9EB19B22DB7605B00D152EE /* PublicDefines.swift in Sources */,
 				7CA9829D2C85CEBA00EDF367 /* WalletUtil.swift in Sources */,
+				C91A34292F88E1E300F20388 /* CredentialResponse.swift in Sources */,
 				C98D25FA2DB0A10700B2E84D /* SecKey+Extension.swift in Sources */,
+				C923E88F2FFB8CCE00B3663B /* OID4VCManager.swift in Sources */,
 				7CA9829E2C85CEBA00EDF367 /* WalletLockManager.swift in Sources */,
 				C9F414ED2DAE5D6A00C04A1A /* CoreDataManager.swift in Sources */,
 				C9F414EE2DAE5D6A00C04A1A /* Ca.swift in Sources */,
 				C9F414EF2DAE5D6A00C04A1A /* WalletModel.xcdatamodeld in Sources */,
 				C9F414F02DAE5D6A00C04A1A /* User.swift in Sources */,
 				C9F414F12DAE5D6A00C04A1A /* Token.swift in Sources */,
+				C91A34312F88E5E900F20388 /* SDJWT.swift in Sources */,
 				7CA982A72C85CEBA00EDF367 /* WalletService.swift in Sources */,
 				7CA982A22C85CEBA00EDF367 /* WalletCore.swift in Sources */,
 				7CA982A92C85CEBA00EDF367 /* WalletToken.swift in Sources */,
@@ -1519,16 +1897,38 @@
 				C9CF5DDB2DAF7C090078DFFA /* MultibaseUtilsTests.swift in Sources */,
 				7CAB251D2C74A25F00F18610 /* WalletServiceMock.swift in Sources */,
 				C90D3C212DAFA66C00292BFD /* DataModelTests.swift in Sources */,
+				AAAA0351000000000000E365 /* OrderedStringMapTests.swift in Sources */,
+				AAAA0381000000000000E365 /* CredentialFormatTests.swift in Sources */,
+				AAAA0353000000000000E365 /* ChallengeOrderTests.swift in Sources */,
 				C9F294B42DB0BA21005376E1 /* Secp256R1ManagerTests.swift in Sources */,
 				C9F294B52DB0BA21005376E1 /* SecureEncryptorTests.swift in Sources */,
 				C9F294B62DB0BA21005376E1 /* KeyManagerTests.swift in Sources */,
 				C9F294B72DB0BA21005376E1 /* SecureEnclaveManagerTests.swift in Sources */,
 				C9F294B92DB0BA21005376E1 /* StorageManagerTests.swift in Sources */,
 				C9F294BA2DB0BA21005376E1 /* DIDManagerTests.swift in Sources */,
+				AAAA0403000000000000E365 /* ZKPManagerTests.swift in Sources */,
 				C9F294BB2DB0BA21005376E1 /* VCManagerTests.swift in Sources */,
 				7CDED7FE2C7830CC009CE791 /* WalletTokenMock.swift in Sources */,
 				7CDED8022C783121009CE791 /* WalletLockManagerMock.swift in Sources */,
 				7CB8D83C2BC917370063D094 /* WalletSDKTests.swift in Sources */,
+				AAAA0400000000000000E365 /* WalletTokenTests.swift in Sources */,
+				C95C738E2F99E5C30031E365 /* OID4VCITests.swift in Sources */,
+				AAAA0004000000000000E365 /* OID4VPTests.swift in Sources */,
+				AAAA0006000000000000E365 /* JWETests.swift in Sources */,
+				AAAA0213000000000000E365 /* CBORVendorTests.swift in Sources */,
+				AAAA0307000000000000E365 /* MdocTests.swift in Sources */,
+				AAAA0315000000000000E365 /* MdocCredentialAdapterTests.swift in Sources */,
+				AAAA0331000000000000E365 /* MdocPresenterTests.swift in Sources */,
+				AAAA0361000000000000E365 /* SdJwtConsentItemTests.swift in Sources */,
+				AAAA03A3000000000000E365 /* SdJwtStatusTests.swift in Sources */,
+				AAAA0371000000000000E365 /* IssuerDidTests.swift in Sources */,
+				AAAA0333000000000000E365 /* JWKThumbprintTests.swift in Sources */,
+				AAAA03C4000000000000E365 /* MdocProximityRequestTests.swift in Sources */,
+				AAAA03D4000000000000E365 /* MdocProximityResponseTests.swift in Sources */,
+				AAAA03B3000000000000E365 /* MdocDeviceAuthTests.swift in Sources */,
+				AAAA03E3000000000000E365 /* CredentialRevocationTokenTests.swift in Sources */,
+				AAAA03E7000000000000E365 /* CredentialProofTokenTests.swift in Sources */,
+				AAAA0309000000000000E365 /* MdocFixtures.swift in Sources */,
 				7CDED8002C7830ED009CE791 /* WalletCoreMock.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1770,13 +2170,13 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.1;
+				MARKETING_VERSION = 3.0.0;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu11 gnu++20";
 				PRODUCT_BUNDLE_IDENTIFIER = org.omnione.did.sdk.wallet;
@@ -1807,13 +2207,13 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.1;
+				MARKETING_VERSION = 3.0.0;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu11 gnu++20";
 				PRODUCT_BUNDLE_IDENTIFIER = org.omnione.did.sdk.wallet;
